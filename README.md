@@ -2,7 +2,7 @@
 
 Uma biblioteca pessoal de cursos no estilo de um app de idiomas: cada matéria é um livro na estante, e cada livro abre uma trilha de lições curtas.
 
-**Matérias:** Filosofia, Biologia, Física, Matemática, Química, Astronomia e História.
+**Matérias:** Filosofia, Biologia, Física, Matemática, Química, Astronomia e História: 44 unidades, 132 lições e 660 questões, do básico ao século XX (física e história têm 7 unidades; as outras, 6).
 
 ## Como usar
 
@@ -18,7 +18,9 @@ Abra `index.html` no navegador (funciona direto do arquivo, sem instalar nada). 
 | Sequência | Dias seguidos com pelo menos uma lição concluída |
 | Meta diária | 30 XP por dia |
 | Nível | Sobe conforme o XP total (40, 160, 360, 640 XP…) |
-| Conquistas | 12 medalhas (primeira lição, lição perfeita, 3 e 7 dias, 100/500/2.000 XP, 3 matérias, unidade completa, treino, todas as matérias, 30 estrelas) |
+| Prova da unidade | Ao fim de cada unidade: 10 perguntas sorteadas das lições dela. Acertar 8 coroa a unidade (80 XP, 100 sem erros). Não gasta corações |
+| Revisão espaçada | Cada lição concluída volta para revisão em 1, 3, 7, 16 e 35 dias. Revisar sem erro empurra a próxima data; errar a traz para mais perto. A tela inicial lista o que vence hoje |
+| Conquistas | 15 medalhas (primeira lição, lição perfeita, 3 e 7 dias, 100/500/2.000 XP, 3 matérias, unidade completa, treino, todas as matérias, 30 estrelas, primeira coroa, revisão de 16 dias, matéria toda coroada) |
 | Caderno de erros | Toda pergunta errada é guardada; o **Treino de revisão** a traz de volta até você acertar (não gasta corações e devolve 1) |
 | Calendário | Grade das últimas 12 semanas com o XP de cada dia |
 
@@ -32,7 +34,7 @@ Publicada como artefato do Claude, a página ganha três extras (fora dele, simp
 - **Ouvir**: lê em voz alta os cartões e o guia da unidade.
 - **Sincronização**: o progresso fica na sua conta e aparece em qualquer aparelho. Fora do Claude, use Ajustes → Cópia de segurança.
 
-Cada unidade tem um **Guia** (resumo de todos os cartões) no cabeçalho da trilha.
+Cada unidade tem um **Guia** (resumo de todos os cartões) no cabeçalho da trilha. Na página do curso, a barra de unidades no topo leva direto a cada uma e mostra as coroas.
 
 ## Estrutura
 

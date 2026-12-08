@@ -84,9 +84,169 @@
           { t: 'pares', p: 'Associe cada filósofo à sua escola', pares: [['Pirro', 'Ceticismo'], ['Diógenes', 'Cinismo'], ['Epicuro', 'Epicurismo'], ['Zenão de Cítio', 'Estoicismo']], e: 'As quatro grandes escolas do período helenístico.' }
         ] }
     ] },
-    { titulo: 'Filosofia medieval', licoes: [], topicos: ['Agostinho', 'Tomás de Aquino', 'Fé e razão'] },
-    { titulo: 'Racionalismo e empirismo', licoes: [], topicos: ['Descartes', 'Locke e Hume', 'Kant'] },
-    { titulo: 'Ética e política modernas', licoes: [], topicos: ['Hobbes, Locke e Rousseau', 'Utilitarismo', 'Nietzsche'] },
-    { titulo: 'Filosofia contemporânea', licoes: [], topicos: ['Existencialismo', 'Filosofia da linguagem', 'Filosofia da mente'] }
+    { titulo: 'Filosofia medieval', licoes: [
+      { id: 'fil-3-1', titulo: 'Santo Agostinho',
+        cartoes: [
+          '<b>Agostinho</b> (354–430) nasceu no norte da África e foi bispo de <b>Hipona</b>. Em <i>Confissões</i>, uma das primeiras autobiografias, conta sua conversão ao cristianismo.',
+          'Influenciado por <b>Platão</b>, ele dizia que conhecemos as verdades eternas por uma <b>iluminação divina</b>. Depois do saque de Roma em 410, escreveu <i>A Cidade de Deus</i>, contrapondo a cidade de Deus à cidade dos homens.',
+          'Sobre o <b>problema do mal</b>: o mal não é uma coisa criada, mas a <b>privação do bem</b>. O mal moral nasce do mau uso do <b>livre-arbítrio</b>. Sobre o tempo: "Se ninguém me pergunta, eu sei; se quero explicar, não sei."'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Agostinho foi bispo de qual cidade?', o: ['Hipona', 'Roma', 'Atenas', 'Alexandria'], c: 0, e: 'Hipona ficava onde hoje é a Argélia.' },
+          { t: 'mc', p: 'Qual obra de Agostinho é autobiográfica?', o: ['Confissões', 'Suma Teológica', 'O Príncipe', 'Leviatã'], c: 0, e: 'Nela ele narra a juventude, os erros e a conversão.' },
+          { t: 'mc', p: 'Para Agostinho, o mal é…', o: ['A privação do bem', 'Uma força igual ao bem', 'Criado por Deus', 'Uma ilusão dos sentidos'], c: 0, e: 'Como a escuridão é ausência de luz, o mal é ausência de bem.' },
+          { t: 'vf', p: 'Agostinho foi muito influenciado pela filosofia de Platão.', c: true, e: 'Ele leu os neoplatônicos, como Plotino, antes da conversão.' },
+          { t: 'pares', p: 'Associe os conceitos de Agostinho', pares: [['Confissões', 'Autobiografia'], ['A Cidade de Deus', 'Escrita após o saque de Roma'], ['Livre-arbítrio', 'Origem do mal moral'], ['Iluminação', 'Verdade vinda de Deus']], e: 'Agostinho é a grande ponte entre Platão e o pensamento cristão.' }
+        ] },
+      { id: 'fil-3-2', titulo: 'Tomás de Aquino',
+        cartoes: [
+          '<b>Tomás de Aquino</b> (1225–1274), frade dominicano, é o maior nome da <b>escolástica</b>, o método de ensino das universidades medievais, baseado em questões, objeções e respostas.',
+          'Sua obra principal é a <b>Suma Teológica</b>. Ele conciliou a fé cristã com <b>Aristóteles</b>, recém-redescoberto na Europa.',
+          'Para Tomás, <b>fé e razão não se contradizem</b>: a razão alcança algumas verdades sozinha, outras só pela revelação. Ele propôs <b>cinco vias</b> para provar a existência de Deus, como a do <b>primeiro motor imóvel</b>.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Qual é a obra principal de Tomás de Aquino?', o: ['Suma Teológica', 'Confissões', 'Meditações', 'O Contrato Social'], c: 0, e: 'Uma obra enorme, organizada em milhares de artigos.' },
+          { t: 'mc', p: 'Que filósofo grego Tomás conciliou com a fé cristã?', o: ['Aristóteles', 'Platão', 'Heráclito', 'Epicuro'], c: 0, e: 'Tomás chamava Aristóteles simplesmente de "o Filósofo".' },
+          { t: 'mc', p: 'O argumento do "primeiro motor imóvel" faz parte…', o: ['Das cinco vias', 'Do cogito', 'Do imperativo categórico', 'Da navalha de Ockham'], c: 0, e: 'Tudo o que se move é movido por outro; a cadeia precisa de um início.' },
+          { t: 'vf', p: 'Para Tomás de Aquino, fé e razão se contradizem.', c: false, e: 'Para ele, as duas vêm da mesma fonte e não podem se opor de verdade.' },
+          { t: 'mc', p: 'O que era a escolástica?', o: ['O método de ensino das universidades medievais', 'Uma escola grega antiga', 'Um movimento artístico', 'Uma ordem militar'], c: 0, e: 'Expunha-se a questão, as objeções e depois a resposta.' }
+        ] },
+      { id: 'fil-3-3', titulo: 'Fé, razão e universais',
+        cartoes: [
+          '<b>Anselmo</b> definiu a filosofia como "a <b>fé que busca entendimento</b>". Seu <b>argumento ontológico</b> diz que Deus é "aquilo de que nada maior pode ser pensado" e, por isso, precisa existir.',
+          'A <b>querela dos universais</b> perguntava se conceitos como "humanidade" existem de verdade (<b>realismo</b>) ou são só nomes (<b>nominalismo</b>). <b>Guilherme de Ockham</b>, nominalista, criou a "<b>navalha</b>": não multiplique entidades sem necessidade.',
+          'Pensadores islâmicos e judeus foram decisivos: <b>Avicena</b>, <b>Averróis</b> (o "Comentador" de Aristóteles) e <b>Maimônides</b>, autor do <i>Guia dos Perplexos</i>.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Quem formulou o argumento ontológico?', o: ['Anselmo', 'Ockham', 'Averróis', 'Agostinho'], c: 0, e: 'Kant chamaria esse tipo de prova de "ontológica" séculos depois.' },
+          { t: 'mc', p: 'O que diz a navalha de Ockham?', o: ['Não multiplique entidades sem necessidade', 'Duvide de tudo', 'Siga sempre a autoridade', 'A fé vem antes da razão'], c: 0, e: 'Na prática: entre duas explicações, prefira a mais simples.' },
+          { t: 'mc', p: 'Averróis ficou conhecido como…', o: ['O Comentador de Aristóteles', 'O pai da escolástica', 'O fundador do Islã', 'O autor da Suma'], c: 0, e: 'Seus comentários levaram Aristóteles de volta à Europa cristã.' },
+          { t: 'vf', p: 'Os nominalistas diziam que os universais existem como coisas reais fora da mente.', c: false, e: 'Isso é o realismo. Para os nominalistas, universais são apenas nomes.' },
+          { t: 'pares', p: 'Associe os pensadores', pares: [['Anselmo', 'Argumento ontológico'], ['Ockham', 'Navalha'], ['Averróis', 'Comentários a Aristóteles'], ['Maimônides', 'Guia dos Perplexos']], e: 'A Idade Média foi um diálogo entre cristãos, muçulmanos e judeus.' }
+        ] }
+    ] },
+    { titulo: 'Racionalismo e empirismo', licoes: [
+      { id: 'fil-4-1', titulo: 'Descartes',
+        cartoes: [
+          '<b>René Descartes</b> (1596–1650) é chamado de pai da filosofia moderna. Ele queria um fundamento absolutamente certo para o conhecimento.',
+          'Seu caminho foi a <b>dúvida metódica</b>: duvidar de tudo o que pudesse ser duvidado, até dos sentidos e da hipótese de um <b>gênio maligno</b> que o enganasse. Restou uma certeza: "<b>Penso, logo existo</b>" (o <i>cogito</i>).',
+          'Descartes era <b>racionalista</b>: confiava na razão e em <b>ideias inatas</b>. Defendia o <b>dualismo</b> entre a <i>res cogitans</i> (a mente) e a <i>res extensa</i> (a matéria). Obras: <i>Discurso do Método</i> (1637) e <i>Meditações</i> (1641).'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Qual é a frase mais famosa de Descartes?', o: ['Penso, logo existo', 'Só sei que nada sei', 'O homem é a medida de todas as coisas', 'Deus está morto'], c: 0, e: 'Em latim: cogito, ergo sum.' },
+          { t: 'mc', p: 'Qual método Descartes usou para chegar a uma certeza?', o: ['A dúvida metódica', 'A maiêutica', 'A observação de animais', 'A dialética'], c: 0, e: 'Duvidar não por desespero, mas como ferramenta.' },
+          { t: 'mc', p: 'O dualismo cartesiano afirma que…', o: ['Mente e corpo são substâncias distintas', 'Tudo é matéria', 'Tudo é mente', 'Deus e o mundo são a mesma coisa'], c: 0, e: 'Como as duas interagem virou um dos grandes problemas da filosofia.' },
+          { t: 'vf', p: 'Descartes defendia a existência de ideias inatas.', c: true, e: 'Como a ideia de Deus e as verdades matemáticas.' },
+          { t: 'pares', p: 'Associe os termos', pares: [['Res cogitans', 'A mente, que pensa'], ['Res extensa', 'A matéria, que ocupa espaço'], ['Gênio maligno', 'Hipótese para duvidar de tudo'], ['Discurso do Método', '1637']], e: 'Descartes também criou o plano cartesiano da matemática.' }
+        ] },
+      { id: 'fil-4-2', titulo: 'Locke, Berkeley e Hume',
+        cartoes: [
+          'O <b>empirismo</b> afirma que todo conhecimento vem da <b>experiência</b>. Para <b>John Locke</b>, a mente nasce como uma <b>tábula rasa</b>, uma folha em branco.',
+          '<b>George Berkeley</b> foi além: só conhecemos percepções, então "<b>ser é ser percebido</b>".',
+          '<b>David Hume</b> mostrou que nunca vemos a <b>causalidade</b> em si, só uma coisa seguida de outra; a ideia de causa vem do <b>hábito</b>. Daí o <b>problema da indução</b>: nada garante que o futuro será como o passado.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Quem comparou a mente ao nascer a uma "tábula rasa"?', o: ['Locke', 'Descartes', 'Kant', 'Platão'], c: 0, e: 'Tudo o que sabemos seria escrito depois pela experiência.' },
+          { t: 'mc', p: 'Para Hume, a ideia de causa e efeito vem…', o: ['Do hábito', 'De ideias inatas', 'Da revelação divina', 'Da matemática pura'], c: 0, e: 'Vemos o sol nascer todo dia e nos acostumamos a esperar que nasça amanhã.' },
+          { t: 'mc', p: 'Quem disse que "ser é ser percebido"?', o: ['Berkeley', 'Locke', 'Hume', 'Bacon'], c: 0, e: 'Em latim: esse est percipi.' },
+          { t: 'vf', p: 'Os empiristas aceitavam a existência de ideias inatas.', c: false, e: 'Negar as ideias inatas é justamente o ponto de partida deles.' },
+          { t: 'mc', p: 'O que é o problema da indução?', o: ['Nada garante que o futuro será como o passado', 'A matemática não é exata', 'Os sentidos sempre mentem', 'Não existe mundo exterior'], c: 0, e: 'Mil cisnes brancos não provam que todos os cisnes são brancos.' }
+        ] },
+      { id: 'fil-4-3', titulo: 'Kant',
+        cartoes: [
+          '<b>Immanuel Kant</b> (1724–1804) tentou unir racionalismo e empirismo na <i>Crítica da Razão Pura</i> (1781): "pensamentos sem conteúdo são vazios; intuições sem conceitos são cegas".',
+          'Sua "<b>revolução copernicana</b>": não é a mente que se regula pelos objetos, mas os objetos que se regulam pelo nosso modo de conhecer. Conhecemos o <b>fenômeno</b> (como as coisas nos aparecem), nunca o <b>númeno</b> (a coisa em si).',
+          'Na ética, o <b>imperativo categórico</b>: aja só segundo uma regra que você possa querer como <b>lei universal</b>, e trate as pessoas sempre como <b>fim</b>, nunca apenas como meio. Seu lema do Iluminismo: <i>sapere aude</i>, "ouse saber".'
+        ],
+        questoes: [
+          { t: 'mc', p: 'O imperativo categórico manda agir segundo uma regra que…', o: ['Possa valer como lei universal', 'Traga mais prazer', 'O governo aprove', 'Beneficie a maioria'], c: 0, e: 'Se todos mentissem, ninguém acreditaria em ninguém: logo, não minta.' },
+          { t: 'mc', p: 'Para Kant, o que é o númeno?', o: ['A coisa em si', 'A coisa como nos aparece', 'Um número sagrado', 'Uma ideia inata'], c: 0, e: 'Podemos pensá-lo, mas não conhecê-lo.' },
+          { t: 'mc', p: 'Kant tentou conciliar quais correntes?', o: ['Racionalismo e empirismo', 'Estoicismo e epicurismo', 'Realismo e nominalismo', 'Cristianismo e islamismo'], c: 0, e: 'Para ele, a experiência dá o conteúdo e a razão dá a forma.' },
+          { t: 'vf', p: 'Para Kant, podemos conhecer as coisas como elas são em si mesmas.', c: false, e: 'Só conhecemos os fenômenos.' },
+          { t: 'pares', p: 'Associe os termos de Kant', pares: [['Fenômeno', 'A coisa como nos aparece'], ['Númeno', 'A coisa em si'], ['Imperativo categórico', 'Dever incondicional'], ['Sapere aude', 'Ouse saber']], e: 'Kant influenciou quase toda a filosofia depois dele.' }
+        ] }
+    ] },
+    { titulo: 'Ética e política modernas', licoes: [
+      { id: 'fil-5-1', titulo: 'O contrato social',
+        cartoes: [
+          '<b>Maquiavel</b>, em <i>O Príncipe</i> (1532), separou a política da moral: o governante deve saber usar a força e a astúcia. Depois vieram os <b>contratualistas</b>, que explicam o Estado como um acordo.',
+          'Para <b>Hobbes</b> (<i>Leviatã</i>, 1651), sem Estado vive-se a "<b>guerra de todos contra todos</b>", e a vida é "solitária, pobre, sórdida, brutal e curta". Por isso aceitamos um soberano forte.',
+          'Para <b>Locke</b>, temos <b>direitos naturais</b> (vida, liberdade e propriedade), e podemos resistir a um governo que os viole. Para <b>Rousseau</b> (<i>O Contrato Social</i>, 1762), "o homem nasce livre e por toda parte está acorrentado"; a lei legítima vem da <b>vontade geral</b>.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Quem descreveu o estado de natureza como "guerra de todos contra todos"?', o: ['Hobbes', 'Locke', 'Rousseau', 'Montesquieu'], c: 0, e: 'Hobbes viveu a guerra civil inglesa.' },
+          { t: 'mc', p: 'Vida, liberdade e propriedade como direitos naturais: de quem é essa ideia?', o: ['Locke', 'Hobbes', 'Maquiavel', 'Platão'], c: 0, e: 'Ela inspirou a Declaração de Independência dos EUA.' },
+          { t: 'mc', p: 'O conceito de "vontade geral" é de…', o: ['Rousseau', 'Hobbes', 'Locke', 'Kant'], c: 0, e: 'Não é a soma das vontades individuais, mas o interesse comum.' },
+          { t: 'vf', p: 'Hobbes defendia um poder soberano forte para evitar o caos.', c: true, e: 'O Leviatã é o monstro bíblico que simboliza esse Estado poderoso.' },
+          { t: 'pares', p: 'Associe os pensadores', pares: [['Maquiavel', 'O Príncipe'], ['Hobbes', 'Leviatã'], ['Locke', 'Direito de resistência'], ['Rousseau', 'Vontade geral']], e: 'Todos ajudaram a formar a ideia moderna de Estado.' }
+        ] },
+      { id: 'fil-5-2', titulo: 'Utilitarismo e dever',
+        cartoes: [
+          'O <b>utilitarismo</b>, de <b>Jeremy Bentham</b> e <b>John Stuart Mill</b>, diz que a ação certa é a que gera <b>a maior felicidade para o maior número</b>. Julga-se a ação pelas <b>consequências</b>.',
+          'Mill distinguiu prazeres superiores e inferiores e, em <i>Sobre a Liberdade</i>, defendeu o <b>princípio do dano</b>: só se pode limitar a liberdade de alguém para evitar dano a outros.',
+          'Contra isso, a <b>ética do dever</b> de Kant diz que certas ações são erradas em si. O <b>dilema do bonde</b> (Philippa Foot, 1967) testa essas intuições: você desviaria um bonde para salvar cinco pessoas e matar uma?'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Qual o princípio central do utilitarismo?', o: ['A maior felicidade para o maior número', 'Seguir sempre o dever', 'Obedecer aos deuses', 'Buscar o justo meio'], c: 0, e: 'Por isso ele é chamado de consequencialista.' },
+          { t: 'mc', p: 'Quem são os fundadores do utilitarismo?', o: ['Bentham e Mill', 'Kant e Hegel', 'Hobbes e Locke', 'Marx e Engels'], c: 0, e: 'Bentham chegou a propor um "cálculo" dos prazeres.' },
+          { t: 'mc', p: 'Para que serve o dilema do bonde?', o: ['Para testar nossas intuições morais', 'Para calcular velocidades', 'Para provar a existência de Deus', 'Para explicar a inércia'], c: 0, e: 'Muita gente desvia o bonde, mas poucos empurrariam alguém da ponte para pará-lo.' },
+          { t: 'vf', p: 'O consequencialismo julga as ações pelos seus resultados.', c: true, e: 'O utilitarismo é o tipo mais conhecido de consequencialismo.' },
+          { t: 'pares', p: 'Associe cada pensador à sua ética', pares: [['Bentham', 'Cálculo do prazer'], ['Mill', 'Princípio do dano'], ['Kant', 'Ética do dever'], ['Aristóteles', 'Ética das virtudes']], e: 'Consequências, deveres e virtudes: as três grandes famílias da ética.' }
+        ] },
+      { id: 'fil-5-3', titulo: 'Nietzsche',
+        cartoes: [
+          '<b>Friedrich Nietzsche</b> (1844–1900) anunciou que "<b>Deus está morto</b>": os valores tradicionais da Europa perdiam força, e com isso vinha o risco do <b>niilismo</b>, a sensação de que nada tem valor.',
+          'Na <i>Genealogia da Moral</i>, contrapôs a moral dos senhores (que afirma a vida) à moral dos escravos (nascida do ressentimento). Para ele, a força que move tudo é a <b>vontade de potência</b>.',
+          'Em <i>Assim Falou Zaratustra</i>, propôs o <b>além-do-homem</b>, que cria os próprios valores, e o <b>eterno retorno</b>: você aceitaria viver sua vida infinitas vezes? O ideal é o <b>amor fati</b>, amar o próprio destino.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Quem anunciou que "Deus está morto"?', o: ['Nietzsche', 'Sartre', 'Marx', 'Voltaire'], c: 0, e: 'A frase aparece em A Gaia Ciência e é um diagnóstico cultural.' },
+          { t: 'mc', p: 'Em qual livro aparece o personagem Zaratustra?', o: ['Assim Falou Zaratustra', 'O Anticristo', 'Crepúsculo dos Ídolos', 'O Nascimento da Tragédia'], c: 0, e: 'Zaratustra é inspirado no profeta persa Zoroastro.' },
+          { t: 'mc', p: 'O que significa "amor fati"?', o: ['Amar o próprio destino', 'Amor ao próximo', 'Medo da morte', 'Amor à sabedoria'], c: 0, e: 'Querer que nada seja diferente, nem no passado nem no futuro.' },
+          { t: 'vf', p: 'Nietzsche era um defensor da moral cristã tradicional.', c: false, e: 'Ele foi um dos seus críticos mais duros.' },
+          { t: 'pares', p: 'Associe os conceitos', pares: [['Além-do-homem', 'Cria os próprios valores'], ['Eterno retorno', 'Viver a mesma vida infinitas vezes'], ['Vontade de potência', 'Força que impulsiona a vida'], ['Niilismo', 'Perda de valores e sentido']], e: 'O Übermensch é a resposta de Nietzsche ao niilismo.' }
+        ] }
+    ] },
+    { titulo: 'Filosofia contemporânea', licoes: [
+      { id: 'fil-6-1', titulo: 'Existencialismo',
+        cartoes: [
+          '<b>Kierkegaard</b>, no século XIX, foi precursor do existencialismo: falou da <b>angústia</b> diante da liberdade e do "<b>salto de fé</b>".',
+          'Para <b>Sartre</b>, "<b>a existência precede a essência</b>": não nascemos com um propósito pronto; nos definimos pelas escolhas. Estamos "<b>condenados a ser livres</b>", e fingir que não temos escolha é <b>má-fé</b>.',
+          '<b>Simone de Beauvoir</b>, em <i>O Segundo Sexo</i> (1949): "<b>Ninguém nasce mulher: torna-se mulher</b>". <b>Albert Camus</b> tratou do <b>absurdo</b> e concluiu, em <i>O Mito de Sísifo</i>: "é preciso imaginar Sísifo feliz".'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Quem disse que "a existência precede a essência"?', o: ['Sartre', 'Platão', 'Kant', 'Descartes'], c: 0, e: 'Primeiro existimos; depois, pelas escolhas, nos tornamos algo.' },
+          { t: 'mc', p: 'Quem escreveu "Ninguém nasce mulher: torna-se mulher"?', o: ['Simone de Beauvoir', 'Hannah Arendt', 'Virginia Woolf', 'Rosa Luxemburgo'], c: 0, e: 'A frase abre o segundo volume de O Segundo Sexo.' },
+          { t: 'mc', p: 'Que tema está no centro da obra de Camus?', o: ['O absurdo', 'A vontade geral', 'O imperativo categórico', 'A tábula rasa'], c: 0, e: 'O absurdo nasce do choque entre nossa busca de sentido e o silêncio do mundo.' },
+          { t: 'vf', p: 'Kierkegaard é considerado um precursor do existencialismo.', c: true, e: 'Ele viveu de 1813 a 1855, bem antes de Sartre.' },
+          { t: 'pares', p: 'Associe os existencialistas', pares: [['Sartre', 'Má-fé'], ['Beauvoir', 'O Segundo Sexo'], ['Camus', 'O Mito de Sísifo'], ['Kierkegaard', 'Salto de fé']], e: 'Sartre e Beauvoir foram companheiros por toda a vida.' }
+        ] },
+      { id: 'fil-6-2', titulo: 'Linguagem e ciência',
+        cartoes: [
+          '<b>Frege</b> distinguiu <b>sentido</b> e <b>referência</b>: "estrela da manhã" e "estrela da tarde" têm sentidos diferentes, mas a mesma referência, o planeta Vênus.',
+          '<b>Wittgenstein</b>, no <i>Tractatus</i>, escreveu: "os limites da minha linguagem significam os limites do meu mundo". Mais tarde mudou de ideia: o significado de uma palavra é o seu <b>uso</b> nos "<b>jogos de linguagem</b>".',
+          'Na filosofia da ciência, <b>Karl Popper</b> propôs a <b>falseabilidade</b>: uma teoria científica precisa poder ser refutada por um teste. <b>Thomas Kuhn</b> mostrou que a ciência avança por <b>revoluções</b> que trocam um <b>paradigma</b> por outro.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Para o Wittgenstein da segunda fase, o significado de uma palavra é…', o: ['O seu uso', 'A coisa que ela nomeia', 'Uma ideia inata', 'Sua origem histórica'], c: 0, e: 'Pense em "jogo": não há uma definição única, mas usos com semelhanças de família.' },
+          { t: 'mc', p: 'Qual critério Popper propôs para a ciência?', o: ['Falseabilidade', 'Consenso', 'Autoridade', 'Simplicidade'], c: 0, e: '"Amanhã vai chover ou não vai" nunca erra, por isso não diz nada.' },
+          { t: 'mc', p: 'O exemplo "estrela da manhã" e "estrela da tarde" ilustra…', o: ['A diferença entre sentido e referência', 'A dúvida metódica', 'O eterno retorno', 'O problema da indução'], c: 0, e: 'As duas expressões apontam para Vênus por caminhos diferentes.' },
+          { t: 'vf', p: 'Para Popper, uma teoria científica deve poder, em princípio, ser refutada.', c: true, e: 'Se nenhum teste pode derrubá-la, ela não é científica.' },
+          { t: 'pares', p: 'Associe os pensadores', pares: [['Frege', 'Sentido e referência'], ['Wittgenstein', 'Jogos de linguagem'], ['Popper', 'Falseabilidade'], ['Kuhn', 'Paradigmas']], e: 'O século XX colocou a linguagem e a ciência no centro da filosofia.' }
+        ] },
+      { id: 'fil-6-3', titulo: 'Filosofia da mente',
+        cartoes: [
+          'O <b>problema mente-corpo</b> pergunta como pensamentos e sentimentos se relacionam com o cérebro. O <b>dualismo</b> os separa; o <b>fisicalismo</b> diz que tudo é físico.',
+          'Em 1950, <b>Alan Turing</b> propôs o "jogo da imitação", hoje <b>teste de Turing</b>: se uma máquina conversa de forma indistinguível de um humano, ela pensa? Em 1980, <b>John Searle</b> respondeu com o <b>quarto chinês</b>: manipular símbolos não é entender.',
+          '<b>Thomas Nagel</b> perguntou "<b>como é ser um morcego?</b>" (1974): a experiência subjetiva, os <b>qualia</b>, parece escapar à descrição física. <b>David Chalmers</b> chamou isso de "<b>problema difícil da consciência</b>" (1995).'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Quem criou o argumento do quarto chinês?', o: ['John Searle', 'Alan Turing', 'Thomas Nagel', 'Daniel Dennett'], c: 0, e: 'Uma pessoa segue regras para responder em chinês sem entender nada de chinês.' },
+          { t: 'mc', p: 'O que o teste de Turing avalia?', o: ['Se uma máquina conversa como um humano', 'A velocidade de um computador', 'O QI de uma pessoa', 'Se um animal tem consciência'], c: 0, e: 'Turing trocou "máquinas pensam?" por uma pergunta testável.' },
+          { t: 'mc', p: 'O que são os qualia?', o: ['Os aspectos subjetivos da experiência', 'Partículas do cérebro', 'Regras de lógica', 'Tipos de neurônio'], c: 0, e: 'Como é ver o vermelho ou sentir o gosto de café.' },
+          { t: 'vf', p: 'O "problema difícil da consciência" foi formulado por David Chalmers.', c: true, e: 'Problemas "fáceis" explicam funções; o difícil é explicar por que há experiência.' },
+          { t: 'pares', p: 'Associe os pensadores', pares: [['Turing', 'Jogo da imitação'], ['Searle', 'Quarto chinês'], ['Nagel', 'Como é ser um morcego?'], ['Chalmers', 'Problema difícil']], e: 'Com a inteligência artificial, essas perguntas ficaram mais atuais do que nunca.' }
+        ] }
+    ] }
   ]
 });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BibleBrain Biblioteca</title>
-<meta name="claude:search" content="Biblioteca pessoal de cursos gamificados, no estilo de um app de idiomas com trilhas de lições. Cada matéria (filosofia, biologia, física, matemática, química, astronomia e história) é uma lombada colorida numa estante; ao abrir, mostra um caminho de lições com cartões de explicação e perguntas. Ganha-se XP, estrelas, sequência de dias e conquistas, com corações que se perdem ao errar; há treino de erros, calendário de estudo, guia de cada unidade e um tutor com IA.">
+<meta name="claude:search" content="Biblioteca pessoal de cursos gamificados, no estilo de um app de idiomas com trilhas de lições. Cada matéria (filosofia, biologia, física, matemática, química, astronomia e história) é uma lombada colorida numa estante; ao abrir, mostra um caminho de lições com cartões de explicação e perguntas. Ganha-se XP, estrelas, sequência de dias e conquistas, com corações que se perdem ao errar; cada unidade termina numa prova que dá uma coroa; lições concluídas voltam para revisão espaçada; há treino de erros, calendário de estudo, guia de cada unidade e um tutor com IA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
 <style>
@@ -14,7 +14,7 @@
    COLOUR white ground, near-black ink, each subject its own colour, gold for XP, orange for the streak
    TYPE Nunito 900 for titles, Nunito 700 for text
    LAYOUT top bar of stats; shelf across the full width; then next lesson + daily goal; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13141b);--ink:light-dark(#1b1c24,#eceef6);--mut:light-dark(#6b6e7d,#a0a3b4);--line:light-dark(#e6e7ee,#2a2c38);--soft:light-dark(#f4f5f9,#1c1e28);--wood:light-dark(#b07a4a,#6b4a2d);--gold:#ffb400;--fire:#ff6a1a;--ok:#1fa45a;--bad:#e5484d;--c:#1d6fe0}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13141b);--ink:light-dark(#1b1c24,#eceef6);--mut:light-dark(#6b6e7d,#a0a3b4);--line:light-dark(#e6e7ee,#2a2c38);--soft:light-dark(#f4f5f9,#1c1e28);--wood:light-dark(#b07a4a,#6b4a2d);--gold:#ffb400;--fire:#ff6a1a;--ok:#1fa45a;--teal:#0f7c8c;--bad:#e5484d;--c:#1d6fe0}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -202,10 +202,47 @@ body.tem-voz .so-voz{display:grid!important}
 .gsec b{color:var(--c)}
 .tutor-q{font-weight:900;font-size:18px;margin:0 0 10px}
 .tutor{background:var(--soft);border-radius:16px;padding:16px;font-size:17px;line-height:1.6;white-space:pre-wrap;min-height:80px}
+/* revisão espaçada */
+.stack{display:grid;gap:18px;align-content:start}
+.revisar .treino{margin-bottom:4px}
+.rev-lista{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+.rev-lista li{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:14px;padding:8px 8px 8px 12px}
+.rev-lista li>i{flex:none;width:10px;height:36px;border-radius:99px;background:var(--c)}
+.rev-lista li>div{flex:1;min-width:0}
+.rev-lista b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rev-lista small{font-size:13px}
+.rev-lista .btn{padding:8px 14px;min-height:40px;font-size:15px}
+.revisar{margin:34px 0 0}
+.revisar+.grid2{margin-top:18px}
+.rev-lista{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.node .due{position:absolute;top:-6px;left:calc(50% + 22px);width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;border:3px solid var(--bg);z-index:2}
+.node .due svg{width:17px;height:17px}
+/* prova da unidade */
+.node.trofeu button{width:88px;height:84px;border-radius:26px;background:color-mix(in srgb,var(--c) 18%,var(--bg));color:var(--c);border:3px solid var(--c);box-shadow:0 7px 0 color-mix(in srgb,var(--c) 62%,#000)}
+.node.trofeu button svg{width:40px;height:40px}
+.node.trofeu.coroa button{background:var(--gold);border-color:#d08a00;color:#fff;box-shadow:0 7px 0 #b06f00}
+.node.trofeu.lock button{border-color:transparent;color:var(--mut)}
+.node.trofeu span{font-weight:900}
+.done .big.coroa-big{color:var(--gold);filter:drop-shadow(0 6px 0 #b06f00)}
+.done .big.coroa-off{color:var(--line)}
+.book .crowns{display:flex;align-items:center;justify-content:center;gap:2px;color:#ffd15c;font-weight:900;margin-bottom:2px}
+.book .crowns svg{width:16px;height:16px}
+.book .pct{display:flex;flex-direction:column;align-items:center}
+/* barra de unidades */
+.jump{position:sticky;top:62px;z-index:4;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:2px solid var(--line)}
+.jump-in{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
+.jump button{flex:none;display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px 5px 5px;font-weight:800;font-size:14px;max-width:230px;min-height:40px}
+.jump button b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--mut);font-size:13px}
+.jump button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jump button small{color:var(--mut);font-size:12px}
+.jump button svg{width:18px;height:18px;color:var(--gold);flex:none}
+.jump button.ok b,.jump button.cr b{background:var(--c);color:#fff}
+.jump button.cr{border-color:color-mix(in srgb,var(--gold) 60%,var(--line))}
+.unit{scroll-margin-top:130px}
 @media (prefers-reduced-motion:reduce){.balao,.confete i{animation:none}.confete{display:none}}
 @media(min-width:700px){.sheet{align-items:center}}
 @media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}.shelf{padding-top:18px}.book .bands{display:none}}
-@media(max-width:600px){.next .btn,.treino .row .btn{flex:1 1 auto}.top .wrap{gap:10px}.lvl{display:none}.brand span{display:none}.next,.treino{flex-wrap:wrap}.lvlbox{width:100%}.band-ico{display:none}.opts.vf{grid-template-columns:minmax(0,1fr)}.opt.par{font-size:15px;padding:10px}}
+@media(max-width:600px){.jump button span{display:none}.jump button{padding-right:10px}.next .btn,.treino .row .btn{flex:1 1 auto}.top .wrap{gap:10px}.lvl{display:none}.brand span{display:none}.next,.treino{flex-wrap:wrap}.lvlbox{width:100%}.band-ico{display:none}.opts.vf{grid-template-columns:minmax(0,1fr)}.opt.par{font-size:15px;padding:10px}}
 </style>
 </head>
 <body>
