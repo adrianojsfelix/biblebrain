@@ -50,7 +50,7 @@ Object.assign(window.FIG = window.FIG || {}, {
       <path d="M56 104c6-6 10 6 16 0s10 6 16 0 10 6 16 0 10 6 16 0 10 6 16 0 10 6 16 0 10 6 16 0 10 6 14 0"/>
       <path d="M56 118c6-6 10 6 16 0s10 6 16 0 10 6 16 0 10 6 16 0 10 6 16 0 10 6 16 0 10 6 16 0"/>
       <path d="M56 132c6-6 10 6 16 0s10 6 16 0 10 6 16 0 10 6 16 0 10 6 16 0 10 6 16 0 10 6 16 0 10 6 14 0"/></g>
-    <g fill="#d6d6de" style="font-size:10px;font-weight:700"><text x="54" y="160">ΒΑΣΙΛΕΥΟΝΤΟΣ ΤΟΥ ΝΕΟΥ</text><text x="54" y="174">ΚΑΙ ΠΑΡΑΛΑΒΟΝΤΟΣ ΤΗΝ</text><text x="54" y="188">ΒΑΣΙΛΕΙΑΝ ΠΑΡΑ ΤΟΥ</text></g>
+    <g fill="#d6d6de" style="font-size:10px;font-weight:700"><text style="fill:#d6d6de" x="54" y="160">ΒΑΣΙΛΕΥΟΝΤΟΣ ΤΟΥ ΝΕΟΥ</text><text style="fill:#d6d6de" x="54" y="174">ΚΑΙ ΠΑΡΑΛΑΒΟΝΤΟΣ ΤΗΝ</text><text style="fill:#d6d6de" x="54" y="188">ΒΑΣΙΛΕΙΑΝ ΠΑΡΑ ΤΟΥ</text></g>
     <path d="M40 86H230M40 144H230" stroke="var(--soft)" stroke-width="2" stroke-dasharray="3 4"/>
     <path d="M234 60h18M234 118h18M234 174h18" class="sm"/>
     <text x="258" y="58">hieróglifos</text><text x="258" y="74" class="m">escrita sagrada</text>

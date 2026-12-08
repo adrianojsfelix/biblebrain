@@ -93,7 +93,7 @@ Object.assign(window.FIG = window.FIG || {}, {
     <path d="M196 100h30m-8-7 8 7-8 7" class="s"/>
     <rect x="240" y="60" width="30" height="24" fill="#e5484d"/><rect x="270" y="60" width="30" height="24" fill="#3b82f6"/>
     <rect x="320" y="116" width="30" height="24" fill="#e5484d"/><rect x="350" y="116" width="30" height="24" fill="#3b82f6"/>
-    <g font-size="12" font-weight="900" text-anchor="middle" fill="#fff"><text x="255" y="77">N</text><text x="285" y="77">S</text><text x="335" y="133">N</text><text x="365" y="133">S</text></g>
+    <g font-size="12" font-weight="900" text-anchor="middle" fill="#fff"><text class="w" x="255" y="77">N</text><text class="w" x="285" y="77">S</text><text class="w" x="335" y="133">N</text><text class="w" x="365" y="133">S</text></g>
     <text x="120" y="200" text-anchor="middle" class="m">linhas de campo do N ao S</text><text x="310" y="180" text-anchor="middle" class="c">dois ímãs completos</text></svg>`,
   'inducao': `<svg viewBox="0 0 400 200" role="img" aria-label="Indução eletromagnética: um ímã em movimento dentro de uma bobina gera corrente e acende a lâmpada; parado, não gera nada">
     <g class="sa" stroke-width="5" fill="none"><ellipse cx="190" cy="100" rx="12" ry="40"/><ellipse cx="214" cy="100" rx="12" ry="40"/><ellipse cx="238" cy="100" rx="12" ry="40"/><ellipse cx="262" cy="100" rx="12" ry="40"/></g>

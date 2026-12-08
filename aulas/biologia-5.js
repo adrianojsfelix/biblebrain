@@ -16,7 +16,7 @@ Object.assign(window.FIG = window.FIG || {}, {
     <path d="M200 50v150" class="s"/><path d="M90 110h220" class="s"/>
     <rect x="104" y="64" width="80" height="38" rx="10" fill="#5a7bd6" opacity=".85"/><rect x="216" y="64" width="80" height="38" rx="10" fill="#e5484d" opacity=".85"/>
     <rect x="112" y="118" width="74" height="40" rx="10" fill="#5a7bd6"/><rect x="214" y="118" width="74" height="40" rx="10" fill="#e5484d"/>
-    <g font-size="12" text-anchor="middle" class="w"><text x="144" y="88" fill="#fff">átrio dir.</text><text x="256" y="88" fill="#fff">átrio esq.</text><text x="149" y="143" fill="#fff">ventrículo</text><text x="251" y="143" fill="#fff">ventrículo</text></g>
+    <g font-size="12" text-anchor="middle" class="w"><text x="144" y="88" class="w">átrio dir.</text><text x="256" y="88" class="w">átrio esq.</text><text x="149" y="143" class="w">ventrículo</text><text x="251" y="143" class="w">ventrículo</text></g>
     <text x="40" y="28" class="m">sangue pobre em O₂</text><text x="360" y="28" text-anchor="end" class="m">sangue rico em O₂</text>
     <text x="100" y="196" text-anchor="middle" class="m">→ pulmões</text><text x="300" y="196" text-anchor="middle" class="m">→ corpo</text></svg>`,
   'neuronio': `<svg viewBox="0 0 400 200" role="img" aria-label="O neurônio: os dendritos recebem sinais, o axônio conduz o impulso e, na sinapse, neurotransmissores passam a mensagem ao próximo neurônio">
