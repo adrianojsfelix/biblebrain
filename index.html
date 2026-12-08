@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BibleBrain Biblioteca</title>
+<meta name="claude:search" content="Biblioteca pessoal de cursos gamificados, no estilo de um app de idiomas com trilhas de lições. Cada matéria (filosofia, biologia, física, matemática, química, astronomia e história) é uma lombada colorida numa estante; ao abrir, mostra um caminho de lições com cartões de explicação e perguntas. Ganha-se XP, estrelas, sequência de dias e conquistas, com corações que se perdem ao errar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* VOICE everyday learning, playful but tidy
+   IDEA a home library: each subject is a book spine on a shelf; opening it reveals a trail of lessons
+   PICTURE the shelf of seven coloured spines, each filling up as the course is completed
+   COLOUR white ground, near-black ink, each subject its own colour, gold for XP, orange for the streak
+   TYPE Nunito 900 for titles, Nunito 700 for text
+   LAYOUT top bar of stats; shelf across the full width; then next lesson + daily goal; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13141b);--ink:light-dark(#1b1c24,#eceef6);--mut:light-dark(#6b6e7d,#a0a3b4);--line:light-dark(#e6e7ee,#2a2c38);--soft:light-dark(#f4f5f9,#1c1e28);--wood:light-dark(#b07a4a,#6b4a2d);--gold:#ffb400;--fire:#ff6a1a;--ok:#1fa45a;--bad:#e5484d;--c:#1d6fe0}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:700 16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+h1,h2,h3{font-weight:900;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}
+h2{font-size:22px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:20px;background:none;border:0;padding:6px 0;margin-right:auto}
+.stat{display:flex;align-items:center;gap:5px;font-weight:900;white-space:nowrap}
+.stat svg{width:22px;height:22px}
+.lvl{background:var(--soft);border-radius:999px;padding:4px 12px;font-size:14px}
+.hero{padding:28px 0 8px;display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.hero p{margin:6px 0 0;color:var(--mut);max-width:52ch}
+.shelf{display:flex;align-items:flex-end;gap:clamp(4px,1.2vw,14px);padding:26px clamp(8px,2vw,24px) 0;margin-top:14px;border-bottom:16px solid var(--wood);border-radius:0 0 6px 6px;box-shadow:0 10px 0 -2px color-mix(in srgb,var(--wood) 60%,#000)}
+.book{flex:1;position:relative;border:0;border-radius:8px 8px 2px 2px;background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 0 12px;overflow:hidden;transition:transform .2s;box-shadow:inset -6px 0 0 rgba(0,0,0,.16),inset 4px 0 0 rgba(255,255,255,.14)}
+.book:hover{transform:translateY(-8px)}
+.book .fill{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.22)}
+.book .name{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:900;font-size:clamp(14px,2.2vw,22px);letter-spacing:.01em;position:relative}
+.book svg{width:clamp(22px,3.4vw,34px);height:clamp(22px,3.4vw,34px);position:relative}
+.book .bands{position:absolute;left:0;right:0;top:22%;height:10px;border-block:3px solid rgba(255,255,255,.35)}
+.book .pct{position:relative;font-size:13px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;margin:34px 0}
+.panel{border:2px solid var(--line);border-radius:18px;padding:20px}
+.next{display:flex;gap:16px;align-items:center}
+.next .ico{flex:none;width:64px;height:64px;border-radius:16px;background:var(--c);display:grid;place-items:center;color:#fff}
+.next .ico svg{width:36px;height:36px}
+.next p{margin:2px 0;color:var(--mut)}
+.goal{display:flex;gap:18px;align-items:center}
+.ring{flex:none;width:96px;height:96px}
+.btn{border:0;border-radius:14px;padding:13px 22px;min-height:48px;font-weight:900;background:var(--c);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--c) 65%,#000);text-transform:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 65%,#000)}
+.btn.ghost{background:var(--soft);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn[disabled]{background:var(--line);color:var(--mut);box-shadow:none;cursor:default}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0 48px}
+.medal{border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:10px;align-items:center}
+.medal svg{flex:none;width:40px;height:40px}
+.medal b{display:block;font-size:15px;line-height:1.2}
+.medal small{color:var(--mut);font-size:13px;line-height:1.3;display:block}
+.medal.off{opacity:.45}
+.band{background:var(--c);color:#fff;padding:28px 0 30px}
+.band p{margin:6px 0 0;opacity:.92;max-width:60ch}
+.band .back{background:rgba(255,255,255,.18);border:0;border-radius:12px;padding:8px 14px;color:#fff;margin-bottom:14px;min-height:40px}
+.bar{height:14px;border-radius:99px;background:rgba(0,0,0,.18);overflow:hidden;margin-top:16px;max-width:420px}
+.bar i{display:block;height:100%;background:#fff;border-radius:99px}
+.path{max-width:560px;margin:0 auto;padding:26px 0 60px}
+.unit{border-radius:16px;padding:16px 18px;background:var(--c);color:#fff;margin:26px 0 22px}
+.unit small{opacity:.85;display:block}
+.unit.soon{background:var(--soft);color:var(--mut)}
+.unit.soon ul{margin:8px 0 0;padding-left:20px;font-size:15px}
+.node{display:flex;flex-direction:column;align-items:center;margin:10px auto;width:150px}
+.node button{width:76px;height:72px;border-radius:50%;border:0;background:var(--c);color:#fff;box-shadow:0 7px 0 color-mix(in srgb,var(--c) 62%,#000);display:grid;place-items:center}
+.node button svg{width:34px;height:34px}
+.node.lock button{background:var(--line);color:var(--mut);box-shadow:0 7px 0 color-mix(in srgb,var(--line) 70%,#000);cursor:not-allowed}
+.node.cur button{outline:6px solid color-mix(in srgb,var(--c) 30%,transparent);outline-offset:4px;animation:pulse 1.6s infinite}
+.node span{margin-top:12px;font-size:14px;text-align:center;line-height:1.25}
+.stars{display:flex;gap:2px;margin-top:4px}
+.stars svg{width:16px;height:16px}
+@keyframes pulse{50%{outline-color:color-mix(in srgb,var(--c) 10%,transparent)}}
+@media (prefers-reduced-motion:reduce){.node.cur button{animation:none}.book{transition:none}}
+.play{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+.play[hidden]{display:none}
+.phead{display:flex;align-items:center;gap:14px;padding:14px max(4vw,16px);max-width:900px;width:100%;margin:0 auto}
+.x{border:0;background:none;padding:6px;min-width:44px;min-height:44px;color:var(--mut)}
+.x svg{width:24px;height:24px}
+.pbar{flex:1;height:16px;border-radius:99px;background:var(--soft);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .3s}
+.pbody{flex:1;overflow:auto;padding:12px max(4vw,16px) 24px}
+.pin{max-width:640px;margin:0 auto}
+.tag{display:inline-block;font-size:14px;color:var(--c);font-weight:900;margin-bottom:8px}
+.card{border:2px solid var(--line);border-radius:20px;padding:24px;font-size:18px;line-height:1.6;margin-top:12px}
+.card b{color:var(--c)}
+.q{font-size:clamp(20px,3vw,26px);font-weight:900;line-height:1.3;margin:4px 0 20px}
+.opts{display:grid;gap:12px}
+.opt{text-align:left;border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;background:var(--bg);padding:14px 16px;min-height:56px;display:flex;gap:12px;align-items:center;font-size:17px}
+.opt kbd{flex:none;width:28px;height:28px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font:800 13px Nunito,sans-serif;color:var(--mut)}
+.opt.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.pfoot{border-top:2px solid var(--line);padding:16px max(4vw,16px) calc(16px + env(safe-area-inset-bottom,0px))}
+.pfoot .in{max-width:640px;margin:0 auto;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pfoot.ok{background:color-mix(in srgb,var(--ok) 14%,var(--bg));border-color:transparent}
+.pfoot.bad{background:color-mix(in srgb,var(--bad) 14%,var(--bg));border-color:transparent}
+.pfoot.ok .btn{--c:var(--ok)}
+.pfoot.bad .btn{--c:var(--bad)}
+.fb{flex:1 1 260px}
+.fb b{font-size:20px;display:block}
+.pfoot.ok .fb b{color:var(--ok)}
+.pfoot.bad .fb b{color:var(--bad)}
+.fb p{margin:4px 0 0;font-size:15px}
+.done{text-align:center;padding-top:30px}
+.done .big{width:120px;height:120px;margin:0 auto 10px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+.tile{border:2px solid var(--line);border-radius:16px;padding:12px}
+.tile b{display:block;font-size:26px}
+.tile small{color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:30;max-width:90vw}
+@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}.shelf{padding-top:18px}.book .bands{display:none}}
+@media(max-width:600px){.top .wrap{gap:10px}.lvl{display:none}.next{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" id="topbar"><button class="brand" data-go="inicio">BibleBrain</button></div></header>
+<main id="view"><div class="wrap"><p>Carregando sua biblioteca…</p></div></main>
+<section class="play" id="play" hidden aria-live="polite"></section>
+<script src="cursos/filosofia.js"></script>
+<script src="cursos/biologia.js"></script>
+<script src="cursos/fisica.js"></script>
+<script src="cursos/matematica.js"></script>
+<script src="cursos/quimica.js"></script>
+<script src="cursos/astronomia.js"></script>
+<script src="cursos/historia.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+# BibleBrain: biblioteca de conhecimentos gamificada
+
+Uma biblioteca pessoal de cursos no estilo de um app de idiomas: cada matéria é um livro na estante, e cada livro abre uma trilha de lições curtas.
+
+**Matérias:** Filosofia, Biologia, Física, Matemática, Química, Astronomia e História.
+
+## Como usar
+
+Abra `index.html` no navegador (funciona direto do arquivo, sem instalar nada). O progresso fica salvo no navegador.
+
+## Como funciona a gamificação
+
+| Elemento | Regra |
+|---|---|
+| XP | 10 por questão + 20 ao concluir + 10 se não errar nada (revisão vale metade) |
+| Corações | 5 no máximo; cada erro custa 1; volta 1 a cada 20 min; revisar uma lição concluída dá +1 |
+| Estrelas | 3 sem erros, 2 com até 2 erros, 1 com mais |
+| Sequência | Dias seguidos com pelo menos uma lição concluída |
+| Meta diária | 30 XP por dia |
+| Nível | Sobe conforme o XP total (40, 160, 360, 640 XP…) |
+| Conquistas | 9 medalhas (primeira lição, lição perfeita, 3 e 7 dias, 100 e 500 XP, 3 matérias, unidade completa, todas as matérias) |
+
+Uma questão errada volta para o fim da fila: a lição só termina quando todas forem respondidas certo.
+
+## Estrutura
+
+```
+index.html          visual e layout
+app.js              motor: trilha, lições, XP, corações, conquistas
+cursos/<matéria>.js um arquivo por matéria
+```
+
+Cada curso tem unidades; cada unidade tem lições; cada lição tem **cartões** (explicação) e **questões**:
+
+```js
+{ id: 'fis-2-1', titulo: 'Energia cinética',
+  cartoes: ['Texto com <b>destaques</b>…'],
+  questoes: [
+    { t: 'mc', p: 'Pergunta?', o: ['Certa', 'Errada', 'Errada', 'Errada'], c: 0, e: 'Explicação' },
+    { t: 'vf', p: 'Afirmação.', c: true, e: 'Explicação' }
+  ] }
+```
+
+`c` é o índice da opção certa (as opções são embaralhadas na tela). Unidades com `licoes: []` aparecem como "em breve", com os `topicos` planejados.
+
+## Como adicionar conteúdo
+
+Peça ao Claude, por exemplo: *"crie a unidade 2 de Física (Energia e trabalho) com 3 lições"*. Ele preenche o arquivo do curso seguindo o mesmo formato. Os IDs das lições (`fis-1-1` etc.) não devem mudar, porque o progresso salvo depende deles.
