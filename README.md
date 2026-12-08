@@ -46,7 +46,7 @@ Publicada como artefato do Claude, a página ganha três extras (fora dele, simp
 
 Antes das perguntas, cada lição abre com uma **aula**: telas curtas com título, ilustração, explicação e caixas de destaque (Exemplo, Curiosidade, Cuidado, Pense nisso, Para lembrar). As ilustrações são desenhos em SVG que seguem a cor da matéria e funcionam no tema claro e no escuro.
 
-Hoje a **unidade 1 de todas as matérias** (21 lições, 54 ilustrações) tem aula completa. As outras lições usam os cartões simples até ganharem a sua.
+Hoje **todas as 132 lições** das 7 matérias têm aula completa, com **276 ilustrações**, um teste rápido no meio e dois exercícios interativos extras no fim.
 
 Cada unidade tem um **Guia** no cabeçalho da trilha, com as aulas da unidade inteiras para reler. Na página do curso, a barra de unidades no topo leva direto a cada uma e mostra as coroas.
 
@@ -57,7 +57,9 @@ index.html          visual e layout
 app.js              motor: trilha, lições, XP, corações, conquistas
 cursos/<matéria>.js um arquivo por matéria (lições e perguntas)
 cursos/interativas.js exercícios extras (ordem, lacuna, pares) e testes rápidos da aula
-aulas/<matéria>.js  aulas ilustradas e seus desenhos
+aulas/<matéria>.js  aulas ilustradas da unidade 1 e seus desenhos
+aulas/<matéria>-2.js unidades 2 a 4, com desenhos, testes rápidos e extras
+aulas/<matéria>-5.js unidades 5 a 6 (ou 7), idem
 ```
 
 Cada curso tem unidades; cada unidade tem lições; cada lição tem **cartões** (explicação) e **questões**:
@@ -88,7 +90,7 @@ Object.assign(window.AULAS = window.AULAS || {}, {
 });
 ```
 
-Nos desenhos, as classes `a`, `a2`, `a3` (cor da matéria em três tons), `s` (traço), `m` (texto secundário) e `c` (texto na cor da matéria) adaptam o SVG ao tema.
+Nos desenhos, as classes `a`, `a2`, `a3` (cor da matéria em três tons), `s` (traço), `m` (texto secundário) e `c` (texto na cor da matéria) adaptam o SVG ao tema. Tamanho de texto vai em `style="font-size:11px"` (o atributo `font-size` é ignorado pelo CSS), e texto colorido usa `style="fill:…"` ou a classe `w` (branco).
 
 `c` é o índice da opção certa (as opções são embaralhadas na tela). Unidades com `licoes: []` aparecem como "em breve", com os `topicos` planejados.
 
