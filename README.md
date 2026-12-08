@@ -20,11 +20,19 @@ Abra `index.html` no navegador (funciona direto do arquivo, sem instalar nada). 
 | Nível | Sobe conforme o XP total (40, 160, 360, 640 XP…) |
 | Prova da unidade | Ao fim de cada unidade: 10 perguntas sorteadas das lições dela. Acertar 8 coroa a unidade (80 XP, 100 sem erros). Não gasta corações |
 | Revisão espaçada | Cada lição concluída volta para revisão em 1, 3, 7, 16 e 35 dias. Revisar sem erro empurra a próxima data; errar a traz para mais perto. A tela inicial lista o que vence hoje |
-| Conquistas | 15 medalhas (primeira lição, lição perfeita, 3 e 7 dias, 100/500/2.000 XP, 3 matérias, unidade completa, treino, todas as matérias, 30 estrelas, primeira coroa, revisão de 16 dias, matéria toda coroada) |
+| Combo | Acertos seguidos numa sessão. A partir de 3 aparece o selo "N seguidas!"; o maior combo rende +5 XP (3 ou mais) ou +10 XP (5 ou mais) |
+| Missões do dia | 3 missões sorteadas pela data (ex.: 2 lições, lição sem erro, 5 seguidas, 60 XP, uma partida no Arcade). Cada uma vale 15 XP; as três abrem o baú: +30 XP e +1 coração |
+| Arcade | **Relâmpago**: 60 s para acertar o máximo de perguntas das lições estudadas; errar tira 2 s e manda a pergunta ao caderno de erros (até 60 XP). **Memória**: 6 pares de conceitos virados; 3 estrelas em até 9 jogadas (20 a 30 XP). Recordes ficam salvos |
+| Conquistas | 18 medalhas (primeira lição, lição perfeita, 3 e 7 dias, 100/500/2.000 XP, 3 matérias, unidade completa, treino, todas as matérias, 30 estrelas, primeira coroa, revisão de 16 dias, matéria toda coroada, 15 pontos no Relâmpago, Memória em até 8 jogadas, baú das missões) |
 | Caderno de erros | Toda pergunta errada é guardada; o **Treino de revisão** a traz de volta até você acertar (não gasta corações e devolve 1) |
 | Calendário | Grade das últimas 12 semanas com o XP de cada dia |
 
-Uma questão errada volta para o fim da fila: a lição só termina quando todas forem respondidas certo.
+Uma questão errada volta para o fim da fila: a lição só termina quando todas forem respondidas certo. Ao errar, o botão **Rever a aula** abre as telas da lição ali mesmo.
+
+### Didática
+
+- **Teste rápido dentro da aula**: no meio das telas, uma pergunta de duas opções confere se a ideia principal ficou (não custa corações; só se avança respondendo).
+- **Tipos de exercício**: múltipla escolha, verdadeiro ou falso, associar pares, **coloque em ordem** (tocar os itens na sequência certa) e **complete a frase**.
 
 ## Recursos quando aberto no Claude
 
@@ -48,6 +56,7 @@ Cada unidade tem um **Guia** no cabeçalho da trilha, com as aulas da unidade in
 index.html          visual e layout
 app.js              motor: trilha, lições, XP, corações, conquistas
 cursos/<matéria>.js um arquivo por matéria (lições e perguntas)
+cursos/interativas.js exercícios extras (ordem, lacuna, pares) e testes rápidos da aula
 aulas/<matéria>.js  aulas ilustradas e seus desenhos
 ```
 
@@ -59,9 +68,13 @@ Cada curso tem unidades; cada unidade tem lições; cada lição tem **cartões*
   questoes: [
     { t: 'mc', p: 'Pergunta?', o: ['Certa', 'Errada', 'Errada', 'Errada'], c: 0, e: 'Explicação' },
     { t: 'vf', p: 'Afirmação.', c: true, e: 'Explicação' },
-    { t: 'pares', p: 'Associe', pares: [['Termo', 'Definição'], ['…', '…']], e: 'Explicação' }
+    { t: 'pares', p: 'Associe', pares: [['Termo', 'Definição'], ['…', '…']], e: 'Explicação' },
+    { t: 'ordem', p: 'Do menor ao maior', itens: ['1º', '2º', '3º', '4º'], e: 'Explicação' },
+    { t: 'lacuna', frase: 'A ___ é a unidade da vida.', o: ['célula', '…', '…', '…'], c: 0, e: 'Explicação' }
   ] }
 ```
+
+Em `cursos/interativas.js`, `QEXTRA['fis-1-1']` acrescenta perguntas **ao fim** da lição (nunca no meio: o caderno de erros guarda a posição de cada pergunta) e `CHECAGENS['fis-1-1'] = { apos: 1, p, o: [a, b], c, e }` põe um teste rápido depois da tela de índice `apos`.
 
 Uma aula ilustrada fica em `aulas/<matéria>.js`, com a mesma ID da lição:
 

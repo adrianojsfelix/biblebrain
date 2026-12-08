@@ -5,6 +5,9 @@
 const CURSOS = window.CURSOS || [];
 const AULAS = window.AULAS || {}; // aulas ilustradas: aulas/<matéria>.js
 const FIG = window.FIG || {};     // ilustrações em SVG, por nome
+const QEX = window.QEXTRA || {}, CHK = window.CHECAGENS || {}; // exercícios interativos e testes rápidos: cursos/interativas.js
+/* as perguntas extras entram no FIM da lição, para não mudar os índices do caderno de erros */
+CURSOS.forEach(c => c.unidades.forEach(u => u.licoes.forEach(l => { if (QEX[l.id]) l.questoes = l.questoes.concat(QEX[l.id]); })));
 const KEY = 'bb_estado_v1';
 const MAX_COR = 5;               // corações
 const REGEN_MS = 20 * 60 * 1000; // 1 coração a cada 20 min
@@ -49,11 +52,14 @@ const I = {
   coroa: '<svg viewBox="0 0 32 32"><path fill="currentColor" d="M4 9.5l6.5 5.5L16 5l5.5 10L28 9.5 25.5 24h-19z"/><rect x="6.5" y="25.5" width="19" height="3.5" rx="1.75" fill="currentColor"/></svg>',
   relogio: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M27 16a11 11 0 1 1-3.2-7.8M27 5v6h-6"/><path d="M16 10v6l4 3"/></svg>',
   alvo: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>',
+  bau: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M4 14a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v13H4zM4 15h24"/><rect x="13" y="12" width="6" height="7" rx="1.5" fill="currentColor"/></svg>',
+  cartas: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="3" y="7" width="15" height="20" rx="3" transform="rotate(-8 10 17)"/><rect x="14" y="5" width="15" height="20" rx="3" transform="rotate(8 21 15)"/></svg>',
+  raio: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M18 3 6 18h9l-2 11 13-16h-9z"/></svg>',
   medalha: c => `<svg viewBox="0 0 40 40"><path d="M13 2h6l-3 12h-6zM21 2h6l3 12h-6z" fill="${c}" opacity=".55"/><circle cx="20" cy="25" r="12" fill="${c}"/><circle cx="20" cy="25" r="8" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/></svg>`
 };
 
 /* ---------- estado ---------- */
-const padrao = () => ({ xp: 0, coracoes: MAX_COR, cTs: Date.now(), seq: 0, ultimoDia: null, diaXp: {}, licoes: {}, provas: {}, conquistas: [], erros: {}, som: true, upd: 0 });
+const padrao = () => ({ xp: 0, coracoes: MAX_COR, cTs: Date.now(), seq: 0, ultimoDia: null, diaXp: {}, licoes: {}, provas: {}, conquistas: [], erros: {}, som: true, upd: 0, recordes: {}, missao: null, baus: 0 });
 let S = padrao();
 let DOC = null, tSync = 0;
 const gravarLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -74,6 +80,12 @@ const regen = () => {
 const seqAtual = () => (S.ultimoDia === hoje() || S.ultimoDia === ontem()) ? S.seq : 0;
 const nivel = () => Math.floor(Math.sqrt(S.xp / 40)) + 1;
 const xpNivel = n => (n - 1) ** 2 * 40;
+/* todo XP passa por aqui: soma no total, no dia e mantém a sequência */
+const ganharXp = n => {
+  const d = hoje();
+  S.xp += n; S.diaXp[d] = (S.diaXp[d] || 0) + n;
+  if (S.ultimoDia !== d) { S.seq = S.ultimoDia === ontem() ? S.seq + 1 : 1; S.ultimoDia = d; }
+};
 
 /* ---------- recursos do Claude (opcionais) ---------- */
 let IA = null, VOZ = null, SYNC = 'local';
@@ -126,10 +138,21 @@ const liberada = (c, id) => { const t = licoesDe(c); const i = t.findIndex(x => 
 const porRef = ref => { const [lid, qi] = ref.split('#'); for (const c of CURSOS) for (const x of licoesDe(c)) if (x.l.id === lid) return { c, l: x.l, q: x.l.questoes[+qi] }; return null; };
 const nErros = () => Object.keys(S.erros).filter(porRef).length;
 /* a aula de uma lição: telas ilustradas, se houver; senão, os cartões simples */
-const telas = l => AULAS[l.id] || (l.cartoes || []).map(txt => ({ txt }));
+const telas = l => {
+  const t = AULAS[l.id] || (l.cartoes || []).map(txt => ({ txt })), k = CHK[l.id];
+  if (!k || !t.length) return t;
+  const i = Math.min(Math.max(0, k.apos), t.length - 1) + 1;
+  return [...t.slice(0, i), { h: 'Teste rápido', check: k }, ...t.slice(i)];
+};
 const ROTULO = { exemplo: 'Exemplo', curiosidade: 'Curiosidade', atencao: 'Cuidado', lembre: 'Para lembrar', pense: 'Pense nisso' };
-const tela = t => `${t.h ? `<h3 class="tela-h">${t.h}</h3>` : ''}${t.fig && FIG[t.fig] ? `<figure class="fig">${FIG[t.fig]}${t.leg ? `<figcaption>${t.leg}</figcaption>` : ''}</figure>` : ''}<div class="tela-txt">${t.txt || ''}</div>${t.nota ? `<aside class="nota ${t.nota[0]}"><b>${ROTULO[t.nota[0]] || ''}</b><div>${t.nota[1]}</div></aside>` : ''}`;
-const telaTexto = t => semTags([t.h, t.txt, t.nota && (ROTULO[t.nota[0]] + '. ' + t.nota[1])].filter(Boolean).join('. '));
+/* teste rápido dentro da aula: estado em L.chk[índice da tela]; no guia aparece já respondido */
+const telaCheck = (t, ci, vivo) => {
+  const k = t.check, r = vivo ? L.chk[ci] : k.c;
+  return `<h3 class="tela-h">${I.alvo}Teste rápido</h3><p class="chk-p">${esc(k.p)}</p><div class="chk-o">${k.o.map((o, i) => `<button class="opt ${r === undefined ? '' : i === k.c ? 'good' : i === r ? 'wrong' : ''}" ${vivo && r === undefined ? `data-chk="${i}"` : 'disabled'}>${esc(o)}</button>`).join('')}</div>
+    ${r !== undefined ? `<aside class="nota ${r === k.c ? 'lembre' : 'atencao'}"><b>${r === k.c ? 'Isso!' : 'Ainda não'}</b><div>${esc(k.e)}</div></aside>` : '<p class="mut small">Não vale corações: é só para você conferir se entendeu.</p>'}`;
+};
+const tela = (t, ci, vivo) => t.check ? telaCheck(t, ci, vivo) : `${t.h ? `<h3 class="tela-h">${t.h}</h3>` : ''}${t.fig && FIG[t.fig] ? `<figure class="fig">${FIG[t.fig]}${t.leg ? `<figcaption>${t.leg}</figcaption>` : ''}</figure>` : ''}<div class="tela-txt">${t.txt || ''}</div>${t.nota ? `<aside class="nota ${t.nota[0]}"><b>${ROTULO[t.nota[0]] || ''}</b><div>${t.nota[1]}</div></aside>` : ''}`;
+const telaTexto = t => t.check ? `Teste rápido. ${t.check.p} ${t.check.o.join(' ou ')}?` : semTags([t.h, t.txt, t.nota && (ROTULO[t.nota[0]] + '. ' + t.nota[1])].filter(Boolean).join('. '));
 /* prova da unidade (coroa) */
 const chaveProva = (c, ui) => c.id + '-' + ui;
 const coroada = (c, ui) => !!(S.provas && S.provas[chaveProva(c, ui)]);
@@ -156,12 +179,76 @@ const MEDALHAS = [
   { id: 'estrelas', nome: 'Constelação', desc: 'Junte 30 estrelas', cor: '#ffb400', ok: () => Object.values(S.licoes).reduce((s, x) => s + x.estrelas, 0) >= 30 },
   { id: 'coroa', nome: 'Coroado', desc: 'Passe numa prova de unidade', cor: '#d08a00', ok: () => Object.keys(S.provas || {}).length >= 1 },
   { id: 'memoria', nome: 'Memória longa', desc: 'Leve uma lição à revisão de 16 dias', cor: '#0f7c8c', ok: () => Object.values(S.licoes).some(x => (x.cx || 0) >= 3) },
+  { id: 'raio', nome: 'Raio', desc: 'Faça 15 pontos no Relâmpago', cor: '#e8a100', ok: () => ((S.recordes || {}).rel || 0) >= 15 },
+  { id: 'elefante', nome: 'Memória de elefante', desc: 'Vença a Memória em até 8 jogadas', cor: '#6c7a89', ok: () => !!(S.recordes || {}).mem && S.recordes.mem <= 8 },
+  { id: 'missao', nome: 'Missão cumprida', desc: 'Abra o baú das missões do dia', cor: '#c2410c', ok: () => (S.baus || 0) >= 1 },
   { id: 'mestre', nome: 'Mestre', desc: 'Coroe todas as unidades de uma matéria', cor: '#9b2fae', ok: () => CURSOS.some(c => c.unidades.every((u, ui) => !u.licoes.length || coroada(c, ui))) }
 ];
 const checaMedalhas = () => {
   const novas = MEDALHAS.filter(m => !S.conquistas.includes(m.id) && m.ok());
   novas.forEach(m => S.conquistas.push(m.id));
   return novas;
+};
+
+/* ---------- missões do dia: 3 sorteadas pela data; cada uma vale 15 XP, as três abrem o baú ---------- */
+const MISSOES = {
+  licoes2: { txt: 'Conclua 2 lições ou revisões', meta: 2, v: p => p.licoes },
+  perfeita: { txt: 'Termine uma lição sem errar', meta: 1, v: p => p.perfeitas },
+  combo5: { txt: 'Acerte 5 seguidas numa sessão', meta: 5, v: p => p.comboMax },
+  xp60: { txt: 'Ganhe 60 XP hoje', meta: 60, v: () => S.diaXp[hoje()] || 0 },
+  jogo: { txt: 'Jogue uma partida no Arcade', meta: 1, v: p => p.jogos },
+  treino: { txt: 'Faça um treino ou um desafio', meta: 1, v: p => p.treinos },
+  materias2: { txt: 'Estude 2 matérias diferentes', meta: 2, v: p => p.materias.length },
+  revisar: { txt: 'Revise uma lição que venceu', meta: 1, v: p => p.revisoes }
+};
+const MISSAO_XP = 15, BAU_XP = 30;
+const missao = () => {
+  const d = hoje();
+  if (!S.missao || S.missao.dia !== d) {
+    let pool = Object.keys(MISSOES);
+    if (!aRevisar().length) pool = pool.filter(x => x !== 'revisar');
+    if (!Object.keys(S.licoes).length) pool = pool.filter(x => x !== 'treino');
+    let h = 7; for (const ch of d) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const ids = [];
+    while (ids.length < 3 && pool.length) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; ids.push(pool.splice((h >>> 8) % pool.length, 1)[0]); }
+    S.missao = { dia: d, ids, prog: { licoes: 0, perfeitas: 0, comboMax: 0, jogos: 0, treinos: 0, materias: [], revisoes: 0 }, pagas: [], bau: false };
+  }
+  return S.missao;
+};
+/* aplica o progresso, paga as missões cumpridas e o baú; devolve o que foi pago */
+const avancaMissao = f => {
+  const m = missao(), out = { nomes: [], xp: 0, bau: false };
+  if (f) f(m.prog);
+  let mudou = true;
+  while (mudou) { /* ganhar XP pode cumprir a missão de XP: repete até estabilizar */
+    mudou = false;
+    m.ids.forEach(id => {
+      const x = MISSOES[id];
+      if (x && !m.pagas.includes(id) && x.v(m.prog) >= x.meta) { m.pagas.push(id); ganharXp(MISSAO_XP); out.xp += MISSAO_XP; out.nomes.push(x.txt); mudou = true; }
+    });
+  }
+  if (!m.bau && m.ids.length && m.ids.every(id => m.pagas.includes(id))) {
+    m.bau = true; out.bau = true; ganharXp(BAU_XP); out.xp += BAU_XP;
+    S.baus = (S.baus || 0) + 1; regen(); S.coracoes = Math.min(MAX_COR, S.coracoes + 1);
+  }
+  return out;
+};
+const missaoTexto = r => r.nomes.length ? `Missão cumprida: ${r.nomes.join('; ')} (+${r.nomes.length * MISSAO_XP} XP)${r.bau ? `. Baú aberto: +${BAU_XP} XP e +1 coração!` : ''}` : '';
+const missoesPainel = () => {
+  const m = missao(), feitas = m.pagas.length;
+  return `<div class="panel missoes"><div class="treino"><div class="ico" style="background:#c2410c">${I.bau}</div><div style="flex:1">
+    <h2>Missões do dia</h2><p class="mut">${m.bau ? 'Baú aberto. Novas missões amanhã.' : `Cada uma vale ${MISSAO_XP} XP. Cumpra as três para abrir o baú: +${BAU_XP} XP e +1 coração.`}</p></div></div>
+    <ul class="mis">${m.ids.map(id => { const x = MISSOES[id]; if (!x) return ''; const v = Math.min(x.meta, x.v(m.prog)), ok = m.pagas.includes(id);
+      return `<li class="${ok ? 'ok' : ''}"><i>${ok ? I.check : ''}</i><div><b>${x.txt}</b><span class="mini"><i style="width:${v / x.meta * 100}%"></i></span></div><small>${v}/${x.meta}</small></li>`; }).join('')}</ul>
+    <div class="bau-linha ${m.bau ? 'aberto' : ''}">${I.bau}<span>${m.bau ? 'Baú aberto hoje' : `${feitas} de ${m.ids.length} para o baú`}</span></div></div>`;
+};
+const arcadePainel = () => {
+  const r = S.recordes || {};
+  return `<div class="panel arcade"><h2>Arcade</h2><p class="mut">Jogos rápidos com o que você já estudou. Valem XP e contam para as missões.</p>
+    <div class="jogos">
+      <button class="jogo" data-acao="relampago" style="--c:#e8a100"><span class="ico">${I.raio}</span><b>Relâmpago</b><small>60 segundos, quantas acertar. Errar tira 2 s.</small><em>${r.rel ? 'Recorde: ' + r.rel : 'Sem recorde ainda'}</em></button>
+      <button class="jogo" data-acao="memoria" style="--c:#7b4bd6"><span class="ico">${I.cartas}</span><b>Memória</b><small>Vire as cartas e encontre os pares de conceitos.</small><em>${r.mem ? 'Melhor: ' + r.mem + ' jogadas' : 'Sem recorde ainda'}</em></button>
+    </div></div>`;
 };
 
 /* ---------- barra superior ---------- */
@@ -206,7 +293,7 @@ const revisaoPainel = () => {
   const prox = proxRevisao();
   return `<div class="panel revisar"><div class="treino"><div class="ico" style="background:var(--teal)">${I.relogio}</div><div style="flex:1">
     <h2>Para revisar hoje</h2>
-    <p class="mut">${lista.length ? `${lista.length} ${lista.length === 1 ? 'lição chegou' : 'lições chegaram'} na hora de revisar. Rever no momento certo é o que fixa a memória: cada revisão sem erro empurra a próxima para mais longe.` : `Tudo em dia. ${prox ? 'Próxima revisão: ' + fmt(prox) + '.' : ''}`}</p></div></div>
+    <p class="mut">${lista.length ? `${lista.length} ${lista.length === 1 ? 'lição chegou' : 'lições chegaram'} na hora de revisar. Rever no momento certo é o que fixa a memória: cada revisão sem erro empurra a próxima para mais longe.` : `Tudo em dia. ${prox ? 'Próxima revisão: ' + fmt(prox).replace(/\.?$/, '.') : ''}`}</p></div></div>
     ${mostra.length ? `<ul class="rev-lista">${mostra.map(x => `<li style="--c:${x.c.cor}"><i></i><div><b>${esc(x.l.titulo)}</b><small class="mut">${esc(x.c.nome)}</small></div><button class="btn ghost" data-licao="${x.c.id}|${x.l.id}">Revisar</button></li>`).join('')}</ul>${lista.length > mostra.length ? `<p class="mut small">E mais ${lista.length - mostra.length}. Elas aparecem aqui conforme você revisa.</p>` : ''}` : ''}</div>`;
 };
 const inicio = () => {
@@ -236,6 +323,7 @@ const inicio = () => {
       <div class="panel goal">${anel(xpHoje, META)}<div><h2>Meta diária</h2><p class="mut">${xpHoje >= META ? 'Meta batida hoje. Bom trabalho.' : `Faça ${META} XP hoje para manter a sequência viva. Uma lição vale cerca de 70 XP.`}</p></div></div>
     </div>
     ${nFeitas ? revisaoPainel() : ''}
+    <div class="grid2">${missoesPainel()}${arcadePainel()}</div>
     <div class="grid2">
       <div class="panel">${calendario()}</div>
       <div class="panel treino"><div class="ico" style="--c:var(--bad)">${I.alvo}</div><div style="flex:1">
@@ -317,7 +405,7 @@ const fecharPainel = () => { sheet.hidden = true; sheet.innerHTML = ''; if (VOZ)
 const guia = (cid, ui) => {
   const c = CURSOS.find(x => x.id === cid), u = c && c.unidades[+ui]; if (!u) return;
   abrirPainel(`Guia: ${u.titulo}`, `<p class="mut">As aulas da unidade inteiras, para reler antes ou depois de praticar.</p>` +
-    u.licoes.map(l => `<section class="gsec" style="--c:${c.cor}"><div class="gsec-top"><h3>${esc(l.titulo)}</h3><button class="ibtn so-voz" data-falar="${l.id}" aria-label="Ouvir">${I.falar}</button></div><div class="gsec-aula">${telas(l).map(tela).join('')}</div></section>`).join(''));
+    u.licoes.map(l => `<section class="gsec" style="--c:${c.cor}"><div class="gsec-top"><h3>${esc(l.titulo)}</h3><button class="ibtn so-voz" data-falar="${l.id}" aria-label="Ouvir">${I.falar}</button></div><div class="gsec-aula">${telas(l).map(t => tela(t)).join('')}</div></section>`).join(''));
 };
 const ajustes = () => {
   let codigo = '';
@@ -336,12 +424,14 @@ const ajustes = () => {
 /* ---------- tutor com IA ---------- */
 let abortar = null;
 const descreveQ = q => q.t === 'pares' ? `Associação de pares: ${q.pares.map(p => p[0] + ' → ' + p[1]).join('; ')}` :
+  q.t === 'ordem' ? `Exercício de ordenar: ${q.p}\nOrdem certa: ${q.itens.join(' → ')}` :
+  q.t === 'lacuna' ? `Complete a frase: ${q.frase}\nOpções: ${q.o.join(' | ')}\nResposta certa: ${q.o[q.c]}` :
   `Pergunta: ${q.p}\nOpções: ${opcoes(q).join(' | ')}\nResposta certa: ${opcoes(q)[correta(q)]}`;
 const explicar = async () => {
   if (!IA || !L) return;
   const it = L.qs[L.fila[0]], q = it.q;
-  const minha = q.t !== 'pares' && L.escolha !== null ? opcoes(q)[L.escolha] : null;
-  abrirPainel('Tutor', `<p class="tutor-q">${esc(q.p || 'Associe os pares')}</p><div class="tutor" id="tutor">Pensando…</div><p class="mut small">Resposta gerada por IA. Confira em outras fontes se algo parecer estranho.</p>`);
+  const minha = (q.t === 'mc' || q.t === 'vf' || q.t === 'lacuna') && L.escolha !== null ? opcoes(q)[L.escolha] : null;
+  abrirPainel('Tutor', `<p class="tutor-q">${esc(q.p || q.frase || 'Associe os pares')}</p><div class="tutor" id="tutor">Pensando…</div><p class="mut small">Resposta gerada por IA. Confira em outras fontes se algo parecer estranho.</p>`);
   const el = $('#tutor');
   if (abortar) abortar.abort(); abortar = new AbortController();
   const prompt = `Você é um professor paciente explicando para um adulto que estuda por conta própria, em português do Brasil.\nMatéria: ${L.cursoNome}. Lição: ${L.titulo}.\n${descreveQ(q)}\n${minha ? `O aluno respondeu: ${minha}.` : ''}\nExplique em até 150 palavras, em texto simples sem markdown: por que a resposta certa está certa, ${minha && L.resp === 'erro' ? 'por que a escolha do aluno é um engano comum, ' : ''}e dê um exemplo ou uma imagem mental que ajude a lembrar.`;
@@ -356,7 +446,7 @@ const desafio = async cid => {
   if (!feitas.length) return aviso('Conclua uma lição primeiro.');
   const x = feitas[Math.floor(Math.random() * feitas.length)];
   gerando = true; aviso(`Criando um desafio sobre "${x.l.titulo}"…`, 20000);
-  const base = telas(x.l).map(telaTexto).join(' '), ja = x.l.questoes.map(q => q.p).join(' / ');
+  const base = telas(x.l).map(telaTexto).join(' '), ja = x.l.questoes.map(q => q.p || q.frase).join(' / ');
   const prompt = `Crie 5 perguntas de múltipla escolha NOVAS, em português do Brasil, para revisar e aprofundar esta lição.\nMatéria: ${x.c.nome}. Lição: ${x.l.titulo}.\nConteúdo da lição: ${base}\nPerguntas que já existem (não repita): ${ja}\nRegras: fatos corretos e verificáveis; uma única opção certa; 4 opções curtas e plausíveis; dificuldade um pouco acima da lição; explicação de 1 a 2 frases.\nResponda só com JSON: {"questoes":[{"p":"pergunta","o":["a","b","c","d"],"c":0,"e":"explicação"}]} onde c é o índice da opção certa.`;
   try {
     const v = await IA.json(prompt);
@@ -370,12 +460,12 @@ const desafio = async cid => {
 };
 
 /* ---------- sessões: lição, revisão, treino, desafio ---------- */
-let L = null;
+let L = null, G = null, tG = 0; // L: sessão de perguntas; G: partida do Arcade
 const play = $('#play');
 const opcoes = q => q.t === 'vf' ? ['Verdadeiro', 'Falso'] : q.o;
 const correta = q => q.t === 'vf' ? (q.c ? 0 : 1) : q.c;
 const sessao = o => {
-  L = Object.assign({ cartoes: [], fase: 'q', ci: 0, erros: 0, acertos: 0, escolha: null, resp: null, ordem: {}, pz: null }, o);
+  L = Object.assign({ cartoes: [], fase: 'q', ci: 0, erros: 0, acertos: 0, escolha: null, resp: null, ordem: {}, pz: null, ord: null, chk: {}, combo: 0, comboMax: 0 }, o);
   L.cursoNome = o.c.nome; L.cor = o.c.cor;
   if (L.cartoes.length) L.fase = 'cartao';
   L.fila = o.modo === 'treino' ? L.qs.map((_, i) => i) : embaralha(L.qs.map((_, i) => i));
@@ -407,7 +497,8 @@ const prova = (cid, ui) => {
   const qs = embaralha(u.licoes.flatMap(l => l.questoes.map((q, i) => ({ q, ref: l.id + '#' + i })))).slice(0, PROVA_N);
   sessao({ modo: 'prova', c, ui: +ui, titulo: 'Prova: ' + u.titulo, unidade: u.titulo, qs });
 };
-const fechar = () => { L = null; play.hidden = true; document.body.style.overflow = ''; rota(); };
+const limpa = () => { L = null; G = null; clearInterval(tG); play.hidden = true; document.body.style.overflow = ''; };
+const fechar = () => { limpa(); rota(); };
 
 const desenhaPares = (q, qi) => {
   if (!L.pz || L.pz.qi !== qi) L.pz = { qi, l: null, r: null, feitos: [], errou: false, flash: null, esq: embaralha(q.pares.map((_, i) => i)), dir: embaralha(q.pares.map((_, i) => i)) };
@@ -418,6 +509,31 @@ const desenhaPares = (q, qi) => {
   };
   return `<div class="pares"><div>${z.esq.map(i => b('l', i, q.pares[i][0])).join('')}</div><div>${z.dir.map(i => b('r', i, q.pares[i][1])).join('')}</div></div>`;
 };
+/* ordenar: toque nos itens na ordem certa; tocar num item já posto devolve-o */
+const desenhaOrdem = (q, qi) => {
+  if (!L.ord || L.ord.qi !== qi) {
+    let pool = q.itens.map((_, i) => i);
+    do pool = embaralha(pool); while (pool.every((v, k) => v === k));
+    L.ord = { qi, pool, resp: [] };
+  }
+  const z = L.ord, n = q.itens.length;
+  const slots = Array.from({ length: n }, (_, k) => {
+    const v = z.resp[k];
+    if (v === undefined) return `<span class="ord-slot"><kbd>${k + 1}</kbd></span>`;
+    const cls = L.resp ? (v === k ? 'good' : 'wrong') : '';
+    return `<button class="opt ord-it ${cls}" data-ord="r${k}" ${L.resp ? 'disabled' : ''}><kbd>${k + 1}</kbd><span>${esc(q.itens[v])}</span></button>`;
+  }).join('');
+  const pool = z.pool.filter(i => !z.resp.includes(i));
+  return `<div class="ord-resp">${slots}</div>${pool.length ? `<div class="ord-pool">${pool.map(i => `<button class="opt chip" data-ord="p${i}">${esc(q.itens[i])}</button>`).join('')}</div>` : ''}`;
+};
+const tocaOrdem = cod => {
+  const z = L && L.ord; if (!z || L.resp) return;
+  const i = +cod.slice(1);
+  if (cod[0] === 'p') { if (!z.resp.includes(i)) z.resp.push(i); }
+  else z.resp.splice(i, 1);
+  desenha();
+};
+const frase = (q, txt, cls) => esc(q.frase).replace('___', `<span class="slot ${cls}">${txt ? esc(txt) : '&nbsp;'}</span>`);
 const desenha = () => {
   if (!L) return;
   const nCart = L.cartoes.length, passos = nCart + L.total;
@@ -429,21 +545,26 @@ const desenha = () => {
   let corpo = '', pe = '';
   if (L.fase === 'cartao') {
     corpo = `<span class="tag">${esc(L.unidade)} · aula</span><h2 class="q">${esc(L.titulo)}</h2>
-      <div class="card aula"><div class="card-num"><span class="pontos">${L.cartoes.map((_, i) => `<i class="${i < L.ci ? 'f' : i === L.ci ? 'a' : ''}"></i>`).join('')}</span>Tela ${L.ci + 1} de ${nCart}</div>${tela(L.cartoes[L.ci])}<button class="ibtn so-voz card-voz" data-acao="ouvir" aria-label="Ouvir esta tela">${I.falar}</button></div>`;
-    pe = `<div class="pfoot"><div class="in">${L.ci > 0 ? '<button class="btn ghost" data-acao="voltar">Voltar</button>' : '<span></span>'}<button class="btn" data-acao="seguir">${L.ci === nCart - 1 ? 'Ir para as perguntas' : 'Continuar'}</button></div></div>`;
+      <div class="card aula"><div class="card-num"><span class="pontos">${L.cartoes.map((_, i) => `<i class="${i < L.ci ? 'f' : i === L.ci ? 'a' : ''}"></i>`).join('')}</span>Tela ${L.ci + 1} de ${nCart}</div>${tela(L.cartoes[L.ci], L.ci, true)}<button class="ibtn so-voz card-voz" data-acao="ouvir" aria-label="Ouvir esta tela">${I.falar}</button></div>`;
+    pe = `<div class="pfoot"><div class="in">${L.ci > 0 ? '<button class="btn ghost" data-acao="voltar">Voltar</button>' : '<span></span>'}${L.cartoes[L.ci].check && L.chk[L.ci] === undefined ? '<button class="btn" disabled>Responda para seguir</button>' : `<button class="btn" data-acao="seguir">${L.ci === nCart - 1 ? 'Ir para as perguntas' : 'Continuar'}</button>`}</div></div>`;
   } else if (L.fase === 'q') {
     const qi = L.fila[0], it = L.qs[qi], q = it.q;
-    const tag = q.t === 'pares' ? 'Associe os pares' : q.t === 'vf' ? 'Verdadeiro ou falso?' : 'Escolha a resposta certa';
+    const tag = { pares: 'Associe os pares', vf: 'Verdadeiro ou falso?', ordem: 'Coloque em ordem', lacuna: 'Complete a frase' }[q.t] || 'Escolha a resposta certa';
     const origem = it.curso ? `<span class="tag mut">${esc(it.curso)}</span> ` : '';
     const repetida = it.ref && S.erros[it.ref] && L.modo !== 'licao' ? ' <span class="tag rep">do seu caderno de erros</span>' : '';
     if (q.t === 'pares') {
       corpo = `${origem}<span class="tag">${tag}</span>${repetida}<h2 class="q">${esc(q.p || 'Toque em um item de cada coluna')}</h2>${desenhaPares(q, qi)}`;
       if (!L.resp) pe = `<div class="pfoot"><div class="in"><span class="mut">Toque em um item à esquerda e no par dele à direita.</span></div></div>`;
+    } else if (q.t === 'ordem') {
+      corpo = `${origem}<span class="tag">${tag}</span>${repetida}<h2 class="q">${esc(q.p)}</h2>${desenhaOrdem(q, qi)}`;
+      if (!L.resp) pe = `<div class="pfoot"><div class="in"><span class="mut">${L.ord.resp.length ? 'Toque num item posto para devolvê-lo.' : 'Toque nos itens na ordem certa.'}</span><button class="btn" data-acao="verificar" ${L.ord.resp.length < q.itens.length ? 'disabled' : ''}>Verificar</button></div></div>`;
     } else {
       if (!L.ordem[qi]) L.ordem[qi] = q.t === 'vf' ? [0, 1] : embaralha(q.o.map((_, i) => i));
       const ops = opcoes(q), cor = correta(q);
-      corpo = `${origem}<span class="tag">${tag}</span>${repetida}<h2 class="q">${esc(q.p)}</h2>
-        <div class="opts ${q.t === 'vf' ? 'vf' : ''}">${L.ordem[qi].map((oi, n) => {
+      const lac = q.t === 'lacuna';
+      const h2 = lac ? frase(q, L.resp ? ops[cor] : L.escolha !== null ? ops[L.escolha] : '', L.resp ? (L.resp === 'ok' ? 'good' : 'wrong') : L.escolha !== null ? 'cheio' : '') : esc(q.p);
+      corpo = `${origem}<span class="tag">${tag}</span>${repetida}<h2 class="q ${lac ? 'frase' : ''}">${h2}</h2>
+        <div class="opts ${q.t === 'vf' ? 'vf' : lac ? 'chips' : ''}">${L.ordem[qi].map((oi, n) => {
           let cls = '';
           if (L.resp) cls = oi === cor ? 'good' : oi === L.escolha ? 'wrong' : '';
           else if (oi === L.escolha) cls = 'sel';
@@ -453,9 +574,11 @@ const desenha = () => {
     }
     if (L.resp) {
       const ok = L.resp === 'ok';
-      const titulo = ok ? ['Isso mesmo!', 'Muito bem!', 'Certíssimo!', 'Mandou bem!'][L.acertos % 4] : q.t === 'pares' ? 'Quase: houve trocas no caminho' : 'Resposta certa: ' + esc(opcoes(q)[correta(q)]);
-      pe = `<div class="pfoot ${ok ? 'ok' : 'bad'}"><div class="in"><div class="fb"><b>${titulo}</b>${q.e ? `<p>${esc(q.e)}</p>` : ''}</div>
-        <div class="row"><button class="btn ghost so-ia" data-acao="explicar">${I.faisca}Explicar melhor</button><button class="btn" data-acao="seguir">Continuar</button></div></div></div>`;
+      const titulo = ok ? ['Isso mesmo!', 'Muito bem!', 'Certíssimo!', 'Mandou bem!'][L.acertos % 4] : q.t === 'pares' ? 'Quase: houve trocas no caminho' : q.t === 'ordem' ? 'Ordem certa: ' + q.itens.map(esc).join(' → ') : 'Resposta certa: ' + esc(opcoes(q)[correta(q)]);
+      const lid = !ok && it.ref && L.modo !== 'prova' ? it.ref.split('#')[0] : null;
+      const combo = ok && L.combo >= 3 ? `<span class="combo">${I.chama}${L.combo} seguidas!</span>` : '';
+      pe = `<div class="pfoot ${ok ? 'ok' : 'bad'}"><div class="in"><div class="fb"><b>${titulo}</b>${combo}${q.e ? `<p>${esc(q.e)}</p>` : ''}</div>
+        <div class="row">${lid ? `<button class="btn ghost" data-rever="${lid}">${I.livro}Rever a aula</button>` : ''}<button class="btn ghost so-ia" data-acao="explicar">${I.faisca}Explicar melhor</button><button class="btn" data-acao="seguir">Continuar</button></div></div></div>`;
     }
   } else if (L.fase === 'fim') {
     const r = L.res, lic = L.modo === 'licao' || L.modo === 'revisao';
@@ -464,7 +587,10 @@ const desenha = () => {
       ${L.modo === 'prova' ? `<p class="mut">${r.passou ? `Você acertou ${L.total - L.erros} de ${L.total}. A coroa fica na trilha e na lombada do livro.` : `Você acertou ${L.total - L.erros} de ${L.total}; a coroa pede ${L.total - PROVA_MAX_ERROS}. Releia o guia da unidade e tente de novo: as perguntas mudam a cada vez.`}</p>` : ''}
       ${r.rev ? `<p class="mut">Esta lição volta para revisão ${r.rev === 1 ? 'amanhã' : `em ${r.rev} dias`}.</p>` : ''}
       ${lic ? `<div class="stars big-stars">${[1, 2, 3].map(i => i <= r.estrelas ? I.estrela : I.estrelaOff).join('')}</div>` : ''}
-      <div class="tiles"><div class="tile"><small>XP ganho</small><b>+${r.xp}</b></div><div class="tile"><small>Precisão</small><b>${r.prec}%</b></div><div class="tile"><small>Sequência</small><b>${S.seq} ${S.seq === 1 ? 'dia' : 'dias'}</b></div></div>
+      ${r.nivel ? `<div class="levelup"><b>Nível ${r.nivel}!</b><span>Você subiu de nível.</span></div>` : ''}
+      <div class="tiles t4"><div class="tile"><small>XP ganho</small><b>+${r.xp}</b></div><div class="tile"><small>Precisão</small><b>${r.prec}%</b></div><div class="tile"><small>Maior combo</small><b>${r.combo}</b></div><div class="tile"><small>Sequência</small><b>${S.seq} ${S.seq === 1 ? 'dia' : 'dias'}</b></div></div>
+      ${r.bonus ? `<p class="mut">Inclui +${r.bonus} XP de bônus por ${r.combo} acertos seguidos.</p>` : ''}
+      ${r.missao ? `<div class="nova mis-ok">${I.bau}<div><small class="mut">Missões do dia</small><b>${esc(r.missao)}</b></div></div>` : ''}
       ${r.medalhas.length ? `<div class="nova">${I.medalha(r.medalhas[0].cor)}<div><small class="mut">Nova conquista</small><b>${r.medalhas.map(m => esc(m.nome)).join(', ')}</b></div></div>` : ''}
       ${L.modo !== 'licao' ? '<p class="mut">+1 coração por praticar.</p>' : ''}</div>`;
     const nx = lic || L.modo === 'prova' ? proxima(L.c) : null;
@@ -482,18 +608,20 @@ const desenha = () => {
 const registrar = ok => {
   const it = L.qs[L.fila[0]];
   if (ok) {
-    L.resp = 'ok'; L.acertos++;
+    L.resp = 'ok'; L.acertos++; L.combo++; L.comboMax = Math.max(L.comboMax, L.combo);
     if (it.ref && S.erros[it.ref] && L.modo !== 'licao') { if (--S.erros[it.ref] <= 0) delete S.erros[it.ref]; }
   } else {
-    L.resp = 'erro'; L.erros++;
+    L.resp = 'erro'; L.erros++; L.combo = 0;
     if (it.ref) S.erros[it.ref] = (S.erros[it.ref] || 0) + 1;
     if (L.modo === 'licao') { regen(); S.coracoes = Math.max(0, S.coracoes - 1); }
   }
   salvar(); som(ok ? 'ok' : 'erro'); desenha();
 };
 const verificar = () => {
-  if (!L || L.fase !== 'q' || L.resp || L.escolha === null) return;
-  registrar(L.escolha === correta(L.qs[L.fila[0]].q));
+  if (!L || L.fase !== 'q' || L.resp) return;
+  const q = L.qs[L.fila[0]].q;
+  if (q.t === 'ordem') { const z = L.ord; if (z && z.resp.length === q.itens.length) registrar(z.resp.every((v, k) => v === k)); return; }
+  if (L.escolha !== null) registrar(L.escolha === correta(q));
 };
 const tocaPar = cod => {
   const z = L.pz; if (!z || L.resp) return;
@@ -509,11 +637,11 @@ const tocaPar = cod => {
 };
 const seguir = () => {
   if (!L) return;
-  if (L.fase === 'cartao') { L.ci++; if (L.ci >= L.cartoes.length) L.fase = 'q'; return desenha(); }
+  if (L.fase === 'cartao') { if (L.cartoes[L.ci].check && L.chk[L.ci] === undefined) return; L.ci++; if (L.ci >= L.cartoes.length) L.fase = 'q'; return desenha(); }
   if (L.fase !== 'q' || !L.resp) return;
   const qi = L.fila.shift();
   if (L.resp === 'erro' && L.qs[qi].q.t !== 'pares' && L.modo !== 'prova') L.fila.push(qi);
-  L.resp = null; L.escolha = null; L.pz = null;
+  L.resp = null; L.escolha = null; L.pz = null; L.ord = null;
   if (L.modo === 'licao' && S.coracoes <= 0 && L.fila.length) { L.fase = 'falhou'; topo(); return desenha(); }
   if (!L.fila.length) concluir();
   desenha();
@@ -523,16 +651,16 @@ const concluir = () => {
   const estrelas = perf ? 3 : L.erros <= 2 ? 2 : 1;
   const base = L.total * 10 + 20 + (perf ? 10 : 0);
   const passou = L.modo === 'prova' && L.erros <= PROVA_MAX_ERROS;
-  const ganho = L.modo === 'licao' ? base : L.modo === 'revisao' ? Math.round(base / 2) : L.modo === 'prova' ? (passou ? 80 + (perf ? 20 : 0) : 20) : L.total * 5 + 10;
-  S.xp += ganho;
-  const d = hoje();
-  S.diaXp[d] = (S.diaXp[d] || 0) + ganho;
-  if (S.ultimoDia !== d) { S.seq = S.ultimoDia === ontem() ? S.seq + 1 : 1; S.ultimoDia = d; }
-  let rev = 0;
+  const bonus = L.comboMax >= 5 ? 10 : L.comboMax >= 3 ? 5 : 0;
+  const ganho = (L.modo === 'licao' ? base : L.modo === 'revisao' ? Math.round(base / 2) : L.modo === 'prova' ? (passou ? 80 + (perf ? 20 : 0) : 20) : L.total * 5 + 10) + bonus;
+  const nv0 = nivel(), d = hoje();
+  ganharXp(ganho);
+  let rev = 0, venceuRev = false;
   if (L.it) {
     const id = L.it.l.id, ant = S.licoes[id];
     /* caixa de Leitner: sobe quando a revisão vencida sai sem erro, desce quando erra */
     const cx0 = ant ? (ant.cx || 0) : 0, venceu = ant && vence(ant) <= d;
+    venceuRev = L.modo === 'revisao' && !!venceu;
     const cx = L.modo === 'licao' ? 0 : perf ? (venceu ? Math.min(cx0 + 1, INTERVALOS.length - 1) : cx0) : Math.max(0, cx0 - 1);
     rev = INTERVALOS[cx];
     S.licoes[id] = { estrelas: Math.max(estrelas, ant ? ant.estrelas : 0), vezes: (ant ? ant.vezes : 0) + 1, em: Date.now(), cx, rev: emDias(rev) };
@@ -540,10 +668,138 @@ const concluir = () => {
   if (passou) { S.provas = S.provas || {}; S.provas[chaveProva(L.c, L.ui)] = { acertos: L.total - L.erros, em: Date.now() }; }
   if (L.modo !== 'licao') S.coracoes = Math.min(MAX_COR, S.coracoes + 1);
   if (L.modo === 'treino') S.treinos = (S.treinos || 0) + 1;
+  const lic = L.modo === 'licao' || L.modo === 'revisao', cm = L.comboMax, cid = L.c.id;
+  const mi = avancaMissao(p => {
+    p.comboMax = Math.max(p.comboMax, cm);
+    if (lic) { p.licoes++; if (perf) p.perfeitas++; }
+    if (venceuRev) p.revisoes++;
+    if (L.modo === 'treino' || L.modo === 'ia') p.treinos++;
+    if (cid && (lic || L.modo === 'prova' || L.modo === 'ia') && !p.materias.includes(cid)) p.materias.push(cid);
+  });
   const medalhas = checaMedalhas();
   salvar(); topo(); som('fim');
   L.fase = 'fim';
-  L.res = { estrelas, xp: ganho, prec: Math.round((L.modo === 'prova' ? (L.total - L.erros) / L.total : L.total / (L.total + L.erros)) * 100), medalhas, passou, rev };
+  L.res = { bonus, combo: L.comboMax, missao: missaoTexto(mi), nivel: nivel() > nv0 ? nivel() : 0, estrelas, xp: ganho + mi.xp, prec: Math.round((L.modo === 'prova' ? (L.total - L.erros) / L.total : L.total / (L.total + L.erros)) * 100), medalhas, passou, rev };
+};
+
+/* ---------- Arcade: Relâmpago e Memória ---------- */
+const REL_MS = 60000;
+const abrePlay = cor => { play.hidden = false; play.style.setProperty('--c', cor); document.body.style.overflow = 'hidden'; };
+const estudadas = () => { const f = CURSOS.flatMap(licoesDe).filter(x => feita(x.l)); return f.length ? f : CURSOS.map(c => licoesDe(c)[0]).filter(Boolean); };
+const relampago = () => {
+  limpa();
+  const qs = embaralha(estudadas().flatMap(x => x.l.questoes.map((q, i) => ({ q, ref: feita(x.l) ? x.l.id + '#' + i : null, curso: x.c.nome }))).filter(o => ['mc', 'vf', 'lacuna'].includes(o.q.t)));
+  if (!qs.length) return aviso('Ainda não há perguntas para o Relâmpago.');
+  G = { jogo: 'rel', fim: Date.now() + REL_MS, pts: 0, qs, i: 0, ordem: null, flash: null, perdidas: [], acabou: false };
+  abrePlay('#e8a100'); desenhaJogo();
+  tG = setInterval(() => {
+    if (!G || G.jogo !== 'rel' || G.acabou) return clearInterval(tG);
+    const resta = G.fim - Date.now();
+    if (resta <= 0) return terminaJogo();
+    const b = play.querySelector('.tbar i'), t = play.querySelector('.tseg');
+    if (b) b.style.width = (resta / REL_MS * 100) + '%';
+    if (t) t.textContent = Math.ceil(resta / 1000) + ' s';
+  }, 200);
+};
+const relResponde = oi => {
+  if (!G || G.jogo !== 'rel' || G.flash || G.acabou) return;
+  const it = G.qs[G.i % G.qs.length], q = it.q, cor = correta(q);
+  if (oi === cor) { G.pts++; som('ok'); G.i++; G.ordem = null; return desenhaJogo(); }
+  som('erro'); G.fim -= 2000; G.flash = { oi, cor };
+  if (it.ref) { S.erros[it.ref] = (S.erros[it.ref] || 0) + 1; salvar(); }
+  G.perdidas.push({ p: q.p || q.frase.replace('___', '…'), r: opcoes(q)[cor] });
+  desenhaJogo();
+  setTimeout(() => { if (G && G.jogo === 'rel' && !G.acabou) { G.flash = null; G.i++; G.ordem = null; desenhaJogo(); } }, 750);
+};
+const memoria = () => {
+  limpa();
+  const vistos = new Set(), pares = [];
+  const fontes = [estudadas(), CURSOS.flatMap(licoesDe)];
+  for (const fonte of fontes) {
+    for (const o of embaralha(fonte.flatMap(x => x.l.questoes.filter(q => q.t === 'pares').flatMap(q => q.pares.map(p => ({ a: p[0], b: p[1], c: x.c })))))) {
+      if (pares.length >= 6) break;
+      if (vistos.has(o.a) || vistos.has(o.b) || o.a.length > 40 || o.b.length > 40) continue;
+      vistos.add(o.a); vistos.add(o.b); pares.push(o);
+    }
+    if (pares.length >= 6) break;
+  }
+  if (pares.length < 3) return aviso('Ainda não há pares para a Memória.');
+  const cartas = embaralha(pares.flatMap((p, k) => [{ k, txt: p.a, lado: 'a', cor: p.c.cor }, { k, txt: p.b, lado: 'b', cor: p.c.cor }]));
+  G = { jogo: 'mem', pares, cartas, abertas: [], feitas: [], jogadas: 0, bloq: false, acabou: false };
+  abrePlay('#7b4bd6'); desenhaJogo();
+};
+const memToca = i => {
+  if (!G || G.jogo !== 'mem' || G.bloq || G.acabou) return;
+  const c = G.cartas[i];
+  if (!c || G.feitas.includes(c.k) || G.abertas.includes(i)) return;
+  G.abertas.push(i);
+  if (G.abertas.length === 2) {
+    G.jogadas++;
+    const [x, y] = G.abertas.map(j => G.cartas[j]);
+    if (x.k === y.k) { G.feitas.push(x.k); G.abertas = []; som('ok'); if (G.feitas.length === G.pares.length) { desenhaJogo(); return setTimeout(terminaJogo, 500); } }
+    else { G.bloq = true; som('erro'); setTimeout(() => { if (G && G.jogo === 'mem') { G.abertas = []; G.bloq = false; desenhaJogo(); } }, 950); }
+  }
+  desenhaJogo();
+};
+const terminaJogo = () => {
+  if (!G || G.acabou) return;
+  clearInterval(tG); G.acabou = true;
+  S.recordes = S.recordes || {};
+  const nv0 = nivel();
+  let xp, novo = false;
+  if (G.jogo === 'rel') {
+    xp = Math.min(60, G.pts * 2);
+    if (G.pts > (S.recordes.rel || 0)) { novo = G.pts > 0; S.recordes.rel = G.pts; }
+  } else {
+    G.estrelas = G.jogadas <= 9 ? 3 : G.jogadas <= 13 ? 2 : 1;
+    xp = 15 + G.estrelas * 5;
+    if (!S.recordes.mem || G.jogadas < S.recordes.mem) { novo = true; S.recordes.mem = G.jogadas; }
+  }
+  if (xp) ganharXp(xp);
+  const mi = avancaMissao(p => { p.jogos++; });
+  G.res = { xp: xp + mi.xp, novo, missao: missaoTexto(mi), medalhas: checaMedalhas(), nivel: nivel() > nv0 ? nivel() : 0 };
+  salvar(); topo(); som('fim'); desenhaJogo();
+};
+const desenhaJogo = () => {
+  if (!G) return;
+  const rel = G.jogo === 'rel';
+  let cab = '', corpo = '', pe = '';
+  if (G.acabou) {
+    const r = G.res;
+    cab = `<div class="phead"><button class="x" data-acao="sair" aria-label="Sair">${I.fechar}</button><div class="pbar"><i style="width:100%"></i></div><span class="stat"><small class="mut">${rel ? 'Relâmpago' : 'Memória'}</small></span></div>`;
+    corpo = `<div class="done"><div class="big" style="color:var(--c)">${rel ? I.raio : I.cartas}</div>
+      <h1>${rel ? `${G.pts} ${G.pts === 1 ? 'ponto' : 'pontos'}` : `${G.jogadas} jogadas`}</h1>
+      <p class="mut">${r.novo ? 'Novo recorde!' : rel ? `Recorde: ${S.recordes.rel || 0} pontos.` : `Melhor marca: ${S.recordes.mem} jogadas.`}</p>
+      ${rel ? '' : `<div class="stars big-stars">${[1, 2, 3].map(i => i <= G.estrelas ? I.estrela : I.estrelaOff).join('')}</div>`}
+      ${r.nivel ? `<div class="levelup"><b>Nível ${r.nivel}!</b><span>Você subiu de nível.</span></div>` : ''}
+      <div class="tiles"><div class="tile"><small>XP ganho</small><b>+${r.xp}</b></div><div class="tile"><small>${rel ? 'Erros' : 'Pares'}</small><b>${rel ? G.perdidas.length : G.pares.length}</b></div><div class="tile"><small>Sequência</small><b>${S.seq} ${S.seq === 1 ? 'dia' : 'dias'}</b></div></div>
+      ${r.missao ? `<div class="nova mis-ok">${I.bau}<div><small class="mut">Missões do dia</small><b>${esc(r.missao)}</b></div></div>` : ''}
+      ${r.medalhas.length ? `<div class="nova">${I.medalha(r.medalhas[0].cor)}<div><small class="mut">Nova conquista</small><b>${r.medalhas.map(m => esc(m.nome)).join(', ')}</b></div></div>` : ''}
+      ${rel && G.perdidas.length ? `<div class="revista"><b>Para rever</b><ul>${G.perdidas.slice(0, 8).map(x => `<li>${esc(x.p)} <span>${esc(x.r)}</span></li>`).join('')}</ul><small class="mut">Elas foram para o seu caderno de erros.</small></div>` : ''}
+      ${!rel ? `<div class="revista"><b>Os pares</b><ul>${G.pares.map(x => `<li>${esc(x.a)} <span>${esc(x.b)}</span></li>`).join('')}</ul></div>` : ''}</div>`;
+    pe = `<div class="pfoot"><div class="in"><button class="btn ghost" data-acao="sair">Voltar</button><button class="btn" data-acao="${rel ? 'relampago' : 'memoria'}">Jogar de novo</button></div></div>`;
+  } else if (rel) {
+    const resta = Math.max(0, G.fim - Date.now()), it = G.qs[G.i % G.qs.length], q = it.q;
+    if (!G.ordem) G.ordem = q.t === 'vf' ? [0, 1] : embaralha(q.o.map((_, i) => i));
+    const ops = opcoes(q), f = G.flash;
+    cab = `<div class="phead"><button class="x" data-acao="sair" aria-label="Sair">${I.fechar}</button><div class="pbar tbar"><i style="width:${resta / REL_MS * 100}%"></i></div><span class="stat"><b class="tseg">${Math.ceil(resta / 1000)} s</b></span></div>`;
+    corpo = `<div class="rel-top"><span class="tag mut">${esc(it.curso)}</span><span class="rel-pts">${I.raio}${G.pts}</span></div>
+      <h2 class="q ${q.t === 'lacuna' ? 'frase' : ''}">${q.t === 'lacuna' ? frase(q, f ? ops[f.cor] : '', f ? 'good' : '') : esc(q.p)}</h2>
+      <div class="opts ${q.t === 'vf' ? 'vf' : q.t === 'lacuna' ? 'chips' : ''}">${G.ordem.map((oi, n) => `<button class="opt ${f ? (oi === f.cor ? 'good' : oi === f.oi ? 'wrong' : '') : ''}" data-rop="${oi}" ${f ? 'disabled' : ''}><kbd>${n + 1}</kbd><span>${esc(ops[oi])}</span></button>`).join('')}</div>`;
+    pe = `<div class="pfoot"><div class="in"><span class="mut">Acerte o máximo que puder. Cada erro custa 2 segundos.</span><button class="btn ghost" data-acao="parar-jogo">Encerrar</button></div></div>`;
+  } else {
+    cab = `<div class="phead"><button class="x" data-acao="sair" aria-label="Sair">${I.fechar}</button><div class="pbar"><i style="width:${G.feitas.length / G.pares.length * 100}%"></i></div><span class="stat"><small class="mut">${G.jogadas} ${G.jogadas === 1 ? 'jogada' : 'jogadas'}</small></span></div>`;
+    corpo = `<span class="tag">Memória</span><h2 class="q">Encontre os ${G.pares.length} pares</h2>
+      <div class="mem">${G.cartas.map((c, i) => { const aberta = G.abertas.includes(i), feita = G.feitas.includes(c.k);
+        return `<button class="carta ${aberta || feita ? 'vira' : ''} ${feita ? 'feita' : ''} ${c.lado}" style="--cc:${c.cor}" data-carta="${i}" aria-label="${aberta || feita ? esc(c.txt) : 'Carta virada'}" ${feita ? 'disabled' : ''}><span class="verso">?</span><span class="frente">${esc(c.txt)}</span></button>`; }).join('')}</div>`;
+    pe = `<div class="pfoot"><div class="in"><span class="mut">Cada par junta um termo e o que ele significa. Até 9 jogadas: 3 estrelas.</span></div></div>`;
+  }
+  play.innerHTML = cab + `<div class="pbody"><div class="pin">${corpo}</div></div>` + pe;
+  if (G.acabou) { const b = play.querySelector('.pfoot .btn:last-child'); if (b) b.focus({ preventScroll: true }); }
+};
+const reverAula = lid => {
+  const x = CURSOS.flatMap(licoesDe).find(y => y.l.id === lid); if (!x) return;
+  abrirPainel('Rever: ' + x.l.titulo, `<section class="gsec" style="--c:${x.c.cor}"><div class="gsec-aula">${telas(x.l).map(t => tela(t)).join('')}</div></section>`);
 };
 
 /* ---------- avisos, rotas e eventos ---------- */
@@ -564,7 +820,8 @@ const acoes = {
   sair: fechar, verificar, seguir,
   voltar: () => { if (L && L.ci > 0) { L.ci--; desenha(); } },
   ouvir: b => L && falar(telaTexto(L.cartoes[L.ci]), b),
-  explicar, treino: () => { if (L) { L = null; } treino(); },
+  explicar, treino: () => { limpa(); treino(); },
+  relampago, memoria, 'parar-jogo': terminaJogo,
   desafio: () => desafio(null),
   ajustes, 'fechar-painel': fecharPainel,
   som: () => { S.som = !S.som; salvar(); ajustes(); },
@@ -584,34 +841,48 @@ const acoes = {
 document.addEventListener('click', e => {
   if (e.target === sheet) return fecharPainel();
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.go) { if (L) fechar(); fecharPainel(); return ir(b.dataset.go); }
+  if (b.dataset.go) { if (L || G) limpa(); fecharPainel(); return ir(b.dataset.go); }
   if (b.dataset.licao) { const [cid, lid] = b.dataset.licao.split('|'); return iniciar(cid, lid); }
-  if (b.dataset.desafio) { if (L) fechar(); return desafio(b.dataset.desafio); }
-  if (b.dataset.prova) { if (L) { L = null; play.hidden = true; document.body.style.overflow = ''; } const [cid, ui] = b.dataset.prova.split('|'); return prova(cid, ui); }
+  if (b.dataset.desafio) { if (L || G) fechar(); return desafio(b.dataset.desafio); }
+  if (b.dataset.prova) { limpa(); const [cid, ui] = b.dataset.prova.split('|'); return prova(cid, ui); }
   if (b.dataset.pular) { const u = document.getElementById('u-' + b.dataset.pular); if (u) u.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; }
   if (b.dataset.guia) { const [cid, ui] = b.dataset.guia.split('|'); return guia(cid, ui); }
   if (b.dataset.falar) { const p = CURSOS.flatMap(licoesDe).find(x => x.l.id === b.dataset.falar); return p && falar(p.l.titulo + '. ' + telas(p.l).map(telaTexto).join(' '), b); }
   if (b.dataset.par && L) return tocaPar(b.dataset.par);
+  if (b.dataset.ord && L) return tocaOrdem(b.dataset.ord);
+  if (b.dataset.chk !== undefined && L && L.fase === 'cartao' && L.chk[L.ci] === undefined) { const k = L.cartoes[L.ci].check, i = +b.dataset.chk; L.chk[L.ci] = i; som(i === k.c ? 'ok' : 'erro'); return desenha(); }
+  if (b.dataset.rever) return reverAula(b.dataset.rever);
+  if (b.dataset.rop !== undefined) return relResponde(+b.dataset.rop);
+  if (b.dataset.carta !== undefined) return memToca(+b.dataset.carta);
   if (b.dataset.op !== undefined && L && !L.resp) { L.escolha = +b.dataset.op; return desenha(); }
   const f = acoes[b.dataset.acao]; if (f) f(b);
 });
 document.addEventListener('keydown', e => {
   if (!sheet.hidden) { if (e.key === 'Escape') fecharPainel(); return; }
+  if (G) {
+    if (e.key === 'Escape') return fechar();
+    if (G.jogo === 'rel' && !G.acabou && /^[1-4]$/.test(e.key)) { const b = play.querySelectorAll('.opt[data-rop]')[+e.key - 1]; if (b && !b.disabled) relResponde(+b.dataset.rop); }
+    return;
+  }
   if (!L) return;
   if (e.target.closest && e.target.closest('textarea')) return;
   if (e.key === 'Escape') return fechar();
-  if (L.fase === 'q' && !L.resp && /^[1-4]$/.test(e.key)) { const b = play.querySelectorAll('.opt[data-op]')[+e.key - 1]; if (b) { L.escolha = +b.dataset.op; desenha(); } }
+  if (L.fase === 'q' && !L.resp && /^[1-9]$/.test(e.key)) {
+    const b = play.querySelectorAll('.opt[data-op]')[+e.key - 1]; if (b) { L.escolha = +b.dataset.op; desenha(); }
+    const o = play.querySelectorAll('[data-ord^="p"]')[+e.key - 1]; if (o) tocaOrdem(o.dataset.ord);
+  }
+  if (L.fase === 'cartao' && /^[1-2]$/.test(e.key)) { const b = play.querySelectorAll('[data-chk]')[+e.key - 1]; if (b) b.click(); }
   if (e.key === 'Enter') {
     if (e.target.closest && e.target.closest('button') && e.target.closest('.pfoot')) return; /* o próprio botão responde */
     e.preventDefault();
     if (L.fase === 'q' && !L.resp) verificar(); else if (L.fase === 'fim' || L.fase === 'falhou') fechar(); else seguir();
   }
 });
-window.addEventListener('hashchange', () => { if (L) { L = null; play.hidden = true; document.body.style.overflow = ''; } fecharPainel(); rota(); });
+window.addEventListener('hashchange', () => { if (L || G) limpa(); fecharPainel(); rota(); });
 let tRes;
 window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if (document.querySelector('.trail')) trilhos(); }, 120); });
 
-const start = d => { carregar(d); checaMedalhas(); gravarLocal(); rota(); setInterval(() => { if (!L) topo(); }, 60000); };
+const start = d => { carregar(d); checaMedalhas(); gravarLocal(); rota(); setInterval(() => { if (!L && !G) topo(); }, 60000); };
 window.claude?.hot?.snapshot?.(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
