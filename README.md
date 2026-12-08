@@ -34,14 +34,21 @@ Publicada como artefato do Claude, a página ganha três extras (fora dele, simp
 - **Ouvir**: lê em voz alta os cartões e o guia da unidade.
 - **Sincronização**: o progresso fica na sua conta e aparece em qualquer aparelho. Fora do Claude, use Ajustes → Cópia de segurança.
 
-Cada unidade tem um **Guia** (resumo de todos os cartões) no cabeçalho da trilha. Na página do curso, a barra de unidades no topo leva direto a cada uma e mostra as coroas.
+### Aulas ilustradas
+
+Antes das perguntas, cada lição abre com uma **aula**: telas curtas com título, ilustração, explicação e caixas de destaque (Exemplo, Curiosidade, Cuidado, Pense nisso, Para lembrar). As ilustrações são desenhos em SVG que seguem a cor da matéria e funcionam no tema claro e no escuro.
+
+Hoje a **unidade 1 de todas as matérias** (21 lições, 54 ilustrações) tem aula completa. As outras lições usam os cartões simples até ganharem a sua.
+
+Cada unidade tem um **Guia** no cabeçalho da trilha, com as aulas da unidade inteiras para reler. Na página do curso, a barra de unidades no topo leva direto a cada uma e mostra as coroas.
 
 ## Estrutura
 
 ```
 index.html          visual e layout
 app.js              motor: trilha, lições, XP, corações, conquistas
-cursos/<matéria>.js um arquivo por matéria
+cursos/<matéria>.js um arquivo por matéria (lições e perguntas)
+aulas/<matéria>.js  aulas ilustradas e seus desenhos
 ```
 
 Cada curso tem unidades; cada unidade tem lições; cada lição tem **cartões** (explicação) e **questões**:
@@ -55,6 +62,20 @@ Cada curso tem unidades; cada unidade tem lições; cada lição tem **cartões*
     { t: 'pares', p: 'Associe', pares: [['Termo', 'Definição'], ['…', '…']], e: 'Explicação' }
   ] }
 ```
+
+Uma aula ilustrada fica em `aulas/<matéria>.js`, com a mesma ID da lição:
+
+```js
+Object.assign(window.FIG = window.FIG || {}, { 'nome-do-desenho': `<svg viewBox="0 0 400 220">…</svg>` });
+Object.assign(window.AULAS = window.AULAS || {}, {
+  'fis-1-1': [
+    { h: 'Título da tela', fig: 'nome-do-desenho', leg: 'Legenda', txt: '<p>Explicação…</p>',
+      nota: ['curiosidade', 'Texto da caixa'] }   // exemplo | curiosidade | atencao | pense | lembre
+  ]
+});
+```
+
+Nos desenhos, as classes `a`, `a2`, `a3` (cor da matéria em três tons), `s` (traço), `m` (texto secundário) e `c` (texto na cor da matéria) adaptam o SVG ao tema.
 
 `c` é o índice da opção certa (as opções são embaralhadas na tela). Unidades com `licoes: []` aparecem como "em breve", com os `topicos` planejados.
 

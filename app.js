@@ -3,6 +3,8 @@
    Recursos opcionais (quando abertos no Claude): sincronização (db), tutor com IA (sample) e leitura em voz alta (tts). */
 {
 const CURSOS = window.CURSOS || [];
+const AULAS = window.AULAS || {}; // aulas ilustradas: aulas/<matéria>.js
+const FIG = window.FIG || {};     // ilustrações em SVG, por nome
 const KEY = 'bb_estado_v1';
 const MAX_COR = 5;               // corações
 const REGEN_MS = 20 * 60 * 1000; // 1 coração a cada 20 min
@@ -123,6 +125,11 @@ const proxima = c => licoesDe(c).find(x => !feita(x.l));
 const liberada = (c, id) => { const t = licoesDe(c); const i = t.findIndex(x => x.l.id === id); return i === 0 || (i > 0 && feita(t[i - 1].l)); };
 const porRef = ref => { const [lid, qi] = ref.split('#'); for (const c of CURSOS) for (const x of licoesDe(c)) if (x.l.id === lid) return { c, l: x.l, q: x.l.questoes[+qi] }; return null; };
 const nErros = () => Object.keys(S.erros).filter(porRef).length;
+/* a aula de uma lição: telas ilustradas, se houver; senão, os cartões simples */
+const telas = l => AULAS[l.id] || (l.cartoes || []).map(txt => ({ txt }));
+const ROTULO = { exemplo: 'Exemplo', curiosidade: 'Curiosidade', atencao: 'Cuidado', lembre: 'Para lembrar', pense: 'Pense nisso' };
+const tela = t => `${t.h ? `<h3 class="tela-h">${t.h}</h3>` : ''}${t.fig && FIG[t.fig] ? `<figure class="fig">${FIG[t.fig]}${t.leg ? `<figcaption>${t.leg}</figcaption>` : ''}</figure>` : ''}<div class="tela-txt">${t.txt || ''}</div>${t.nota ? `<aside class="nota ${t.nota[0]}"><b>${ROTULO[t.nota[0]] || ''}</b><div>${t.nota[1]}</div></aside>` : ''}`;
+const telaTexto = t => semTags([t.h, t.txt, t.nota && (ROTULO[t.nota[0]] + '. ' + t.nota[1])].filter(Boolean).join('. '));
 /* prova da unidade (coroa) */
 const chaveProva = (c, ui) => c.id + '-' + ui;
 const coroada = (c, ui) => !!(S.provas && S.provas[chaveProva(c, ui)]);
@@ -309,8 +316,8 @@ const abrirPainel = (titulo, html) => {
 const fecharPainel = () => { sheet.hidden = true; sheet.innerHTML = ''; if (VOZ) try { VOZ.stop(); } catch (e) {} };
 const guia = (cid, ui) => {
   const c = CURSOS.find(x => x.id === cid), u = c && c.unidades[+ui]; if (!u) return;
-  abrirPainel(`Guia: ${u.titulo}`, `<p class="mut">Resumo de todas as lições da unidade, para reler antes ou depois de praticar.</p>` +
-    u.licoes.map(l => `<section class="gsec" style="--c:${c.cor}"><div class="gsec-top"><h3>${esc(l.titulo)}</h3><button class="ibtn so-voz" data-falar="${l.id}" aria-label="Ouvir">${I.falar}</button></div>${(l.cartoes || []).map(x => `<p>${x}</p>`).join('')}</section>`).join(''));
+  abrirPainel(`Guia: ${u.titulo}`, `<p class="mut">As aulas da unidade inteiras, para reler antes ou depois de praticar.</p>` +
+    u.licoes.map(l => `<section class="gsec" style="--c:${c.cor}"><div class="gsec-top"><h3>${esc(l.titulo)}</h3><button class="ibtn so-voz" data-falar="${l.id}" aria-label="Ouvir">${I.falar}</button></div><div class="gsec-aula">${telas(l).map(tela).join('')}</div></section>`).join(''));
 };
 const ajustes = () => {
   let codigo = '';
@@ -349,7 +356,7 @@ const desafio = async cid => {
   if (!feitas.length) return aviso('Conclua uma lição primeiro.');
   const x = feitas[Math.floor(Math.random() * feitas.length)];
   gerando = true; aviso(`Criando um desafio sobre "${x.l.titulo}"…`, 20000);
-  const base = semTags((x.l.cartoes || []).join(' ')), ja = x.l.questoes.map(q => q.p).join(' / ');
+  const base = telas(x.l).map(telaTexto).join(' '), ja = x.l.questoes.map(q => q.p).join(' / ');
   const prompt = `Crie 5 perguntas de múltipla escolha NOVAS, em português do Brasil, para revisar e aprofundar esta lição.\nMatéria: ${x.c.nome}. Lição: ${x.l.titulo}.\nConteúdo da lição: ${base}\nPerguntas que já existem (não repita): ${ja}\nRegras: fatos corretos e verificáveis; uma única opção certa; 4 opções curtas e plausíveis; dificuldade um pouco acima da lição; explicação de 1 a 2 frases.\nResponda só com JSON: {"questoes":[{"p":"pergunta","o":["a","b","c","d"],"c":0,"e":"explicação"}]} onde c é o índice da opção certa.`;
   try {
     const v = await IA.json(prompt);
@@ -382,7 +389,7 @@ const iniciar = (cid, lid) => {
   const it = licoesDe(c).find(x => x.l.id === lid); if (!it || !liberada(c, lid)) return;
   const revisao = feita(it.l);
   if (!revisao && S.coracoes <= 0) { aviso('Sem corações. Faça um treino ou revise uma lição concluída para ganhar 1, ou espere: volta 1 a cada 20 minutos.'); return; }
-  sessao({ modo: revisao ? 'revisao' : 'licao', c, it, titulo: it.l.titulo, unidade: it.u.titulo, cartoes: revisao ? [] : (it.l.cartoes || []), qs: it.l.questoes.map((q, i) => ({ q, ref: it.l.id + '#' + i })) });
+  sessao({ modo: revisao ? 'revisao' : 'licao', c, it, titulo: it.l.titulo, unidade: it.u.titulo, cartoes: revisao ? [] : telas(it.l), qs: it.l.questoes.map((q, i) => ({ q, ref: it.l.id + '#' + i })) });
 };
 const treino = () => {
   const feitas = CURSOS.flatMap(licoesDe).filter(x => feita(x.l));
@@ -421,9 +428,9 @@ const desenha = () => {
     <span class="stat">${contaCor ? I.cor + S.coracoes : `<small class="mut">${{ revisao: 'Revisão', treino: 'Treino', ia: 'Desafio', prova: `Prova · ${L.erros} ${L.erros === 1 ? "erro" : "erros"} (máx. ${PROVA_MAX_ERROS})` }[L.modo]}</small>`}</span></div>`;
   let corpo = '', pe = '';
   if (L.fase === 'cartao') {
-    corpo = `<span class="tag">${esc(L.unidade)} · aprenda</span><h2 class="q">${esc(L.titulo)}</h2>
-      <div class="card"><div class="card-num">${L.ci + 1}/${nCart}</div>${L.cartoes[L.ci]}<button class="ibtn so-voz card-voz" data-acao="ouvir" aria-label="Ouvir este cartão">${I.falar}</button></div>`;
-    pe = `<div class="pfoot"><div class="in">${L.ci > 0 ? '<button class="btn ghost" data-acao="voltar">Voltar</button>' : '<span></span>'}<button class="btn" data-acao="seguir">Continuar</button></div></div>`;
+    corpo = `<span class="tag">${esc(L.unidade)} · aula</span><h2 class="q">${esc(L.titulo)}</h2>
+      <div class="card aula"><div class="card-num"><span class="pontos">${L.cartoes.map((_, i) => `<i class="${i < L.ci ? 'f' : i === L.ci ? 'a' : ''}"></i>`).join('')}</span>Tela ${L.ci + 1} de ${nCart}</div>${tela(L.cartoes[L.ci])}<button class="ibtn so-voz card-voz" data-acao="ouvir" aria-label="Ouvir esta tela">${I.falar}</button></div>`;
+    pe = `<div class="pfoot"><div class="in">${L.ci > 0 ? '<button class="btn ghost" data-acao="voltar">Voltar</button>' : '<span></span>'}<button class="btn" data-acao="seguir">${L.ci === nCart - 1 ? 'Ir para as perguntas' : 'Continuar'}</button></div></div>`;
   } else if (L.fase === 'q') {
     const qi = L.fila[0], it = L.qs[qi], q = it.q;
     const tag = q.t === 'pares' ? 'Associe os pares' : q.t === 'vf' ? 'Verdadeiro ou falso?' : 'Escolha a resposta certa';
@@ -556,7 +563,7 @@ let confirmaZerar = false;
 const acoes = {
   sair: fechar, verificar, seguir,
   voltar: () => { if (L && L.ci > 0) { L.ci--; desenha(); } },
-  ouvir: b => L && falar(semTags(L.cartoes[L.ci]), b),
+  ouvir: b => L && falar(telaTexto(L.cartoes[L.ci]), b),
   explicar, treino: () => { if (L) { L = null; } treino(); },
   desafio: () => desafio(null),
   ajustes, 'fechar-painel': fecharPainel,
@@ -583,7 +590,7 @@ document.addEventListener('click', e => {
   if (b.dataset.prova) { if (L) { L = null; play.hidden = true; document.body.style.overflow = ''; } const [cid, ui] = b.dataset.prova.split('|'); return prova(cid, ui); }
   if (b.dataset.pular) { const u = document.getElementById('u-' + b.dataset.pular); if (u) u.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; }
   if (b.dataset.guia) { const [cid, ui] = b.dataset.guia.split('|'); return guia(cid, ui); }
-  if (b.dataset.falar) { const p = CURSOS.flatMap(licoesDe).find(x => x.l.id === b.dataset.falar); return p && falar(p.l.titulo + '. ' + semTags((p.l.cartoes || []).join(' ')), b); }
+  if (b.dataset.falar) { const p = CURSOS.flatMap(licoesDe).find(x => x.l.id === b.dataset.falar); return p && falar(p.l.titulo + '. ' + telas(p.l).map(telaTexto).join(' '), b); }
   if (b.dataset.par && L) return tocaPar(b.dataset.par);
   if (b.dataset.op !== undefined && L && !L.resp) { L.escolha = +b.dataset.op; return desenha(); }
   const f = acoes[b.dataset.acao]; if (f) f(b);

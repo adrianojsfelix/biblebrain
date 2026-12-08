@@ -93,7 +93,7 @@ h2{font-size:22px}
 .pbar i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .3s}
 .pbody{flex:1;overflow:auto;padding:12px max(4vw,16px) 24px}
 .pin{max-width:640px;margin:0 auto}
-.tag{display:inline-block;font-size:14px;color:var(--c);font-weight:900;margin-bottom:8px}
+.tag{display:inline-block;font-size:14px;color:light-dark(var(--c),color-mix(in srgb,var(--c) 45%,#fff));font-weight:900;margin-bottom:8px}
 .card{border:2px solid var(--line);border-radius:20px;padding:24px;font-size:18px;line-height:1.6;margin-top:12px}
 .card b{color:var(--c)}
 .q{font-size:clamp(20px,3vw,26px);font-weight:900;line-height:1.3;margin:4px 0 20px}
@@ -171,6 +171,43 @@ body.tem-voz .so-voz{display:grid!important}
 .card{position:relative}
 .card-num{font-size:13px;color:var(--mut);margin-bottom:6px}
 .card-voz{position:absolute;top:12px;right:12px}
+.card.aula{padding:20px 24px 24px}
+.card-num{display:flex;align-items:center;gap:10px}
+.pontos{display:flex;gap:4px}
+.pontos i{width:18px;height:6px;border-radius:99px;background:var(--line)}
+.pontos i.f{background:color-mix(in srgb,var(--c) 45%,var(--bg))}
+.pontos i.a{background:var(--c);width:28px}
+.tela-h{font-size:21px;margin:6px 48px 12px 0;color:light-dark(var(--c),color-mix(in srgb,var(--c) 45%,#fff))}
+.tela-txt p{margin:0 0 12px}
+.tela-txt p:last-child{margin-bottom:0}
+.tela-txt ul,.tela-txt ol{margin:0 0 12px;padding-left:22px}
+.tela-txt li{margin:4px 0}
+.tela-txt b{color:light-dark(color-mix(in srgb,var(--c) 70%,var(--ink)),color-mix(in srgb,var(--c) 40%,#fff))}
+.fig{margin:0 0 16px;background:var(--soft);border-radius:16px;padding:14px 12px 10px}
+.fig svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;overflow:hidden}
+.fig figcaption{font-size:14px;line-height:1.4;color:var(--mut);text-align:center;margin-top:8px}
+.fig text{font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:13px;fill:var(--ink)}
+.fig text.m{fill:var(--mut);font-weight:700;font-size:12px}
+.fig text.w{fill:#fff}
+.fig text.c{fill:light-dark(var(--c),color-mix(in srgb,var(--c) 45%,#fff))}
+.fig text.g{font-size:18px;font-weight:900}
+.fig text.h{paint-order:stroke;stroke:var(--soft);stroke-width:5px;stroke-linejoin:round}
+.fig .a{fill:var(--c)}.fig .a2{fill:light-dark(color-mix(in srgb,var(--c) 35%,#fff),color-mix(in srgb,var(--c) 62%,#13141b))}.fig .a3{fill:color-mix(in srgb,var(--c) 14%,var(--bg))}
+.fig .s{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fig .sa{fill:none;stroke:var(--c);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .sm{fill:none;stroke:var(--mut);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:4 4}
+.fig .ln{fill:none;stroke:var(--line);stroke-width:2}
+.fig .bg{fill:var(--bg)}.fig .so{fill:var(--soft)}.fig .ink{fill:var(--ink)}.fig .mu{fill:var(--mut)}.fig .li{fill:var(--line)}
+.fig .ouro{fill:var(--gold)}.fig .fogo{fill:var(--fire)}.fig .ok{fill:var(--ok)}.fig .bad{fill:var(--bad)}.fig .azul{fill:#3b82f6}.fig .agua{fill:#5aa9e6}.fig .terra{fill:#b07a4a}.fig .verde{fill:#3fae6a}
+.nota{margin-top:16px;border-radius:14px;padding:12px 16px;font-size:16px;line-height:1.5;background:var(--soft);border-left:5px solid var(--c)}
+.nota>b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;color:light-dark(var(--c),color-mix(in srgb,var(--c) 45%,#fff))}
+.nota.curiosidade{border-color:var(--gold)}.nota.curiosidade>b{color:#b47a00}
+.nota.atencao{border-color:var(--bad)}.nota.atencao>b{color:var(--bad)}
+.nota.lembre{border-color:var(--ok)}.nota.lembre>b{color:var(--ok)}
+.nota.pense{border-color:var(--teal)}.nota.pense>b{color:var(--teal)}
+.gsec-aula .tela-h{font-size:18px;margin:14px 0 8px}
+.gsec-aula .fig{margin:10px 0}
+
 .tag.mut{color:var(--mut)}
 .tag.rep{color:var(--bad)}
 .opts.vf{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -199,7 +236,7 @@ body.tem-voz .so-voz{display:grid!important}
 .gsec{border-left:5px solid var(--c);padding:4px 0 4px 16px;margin:18px 0}
 .gsec-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .gsec p{margin:8px 0}
-.gsec b{color:var(--c)}
+.gsec b{color:light-dark(color-mix(in srgb,var(--c) 70%,var(--ink)),color-mix(in srgb,var(--c) 40%,#fff))}
 .tutor-q{font-weight:900;font-size:18px;margin:0 0 10px}
 .tutor{background:var(--soft);border-radius:16px;padding:16px;font-size:17px;line-height:1.6;white-space:pre-wrap;min-height:80px}
 /* revisão espaçada */
@@ -242,7 +279,7 @@ body.tem-voz .so-voz{display:grid!important}
 @media (prefers-reduced-motion:reduce){.balao,.confete i{animation:none}.confete{display:none}}
 @media(min-width:700px){.sheet{align-items:center}}
 @media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}.shelf{padding-top:18px}.book .bands{display:none}}
-@media(max-width:600px){.jump button span{display:none}.jump button{padding-right:10px}.next .btn,.treino .row .btn{flex:1 1 auto}.top .wrap{gap:10px}.lvl{display:none}.brand span{display:none}.next,.treino{flex-wrap:wrap}.lvlbox{width:100%}.band-ico{display:none}.opts.vf{grid-template-columns:minmax(0,1fr)}.opt.par{font-size:15px;padding:10px}}
+@media(max-width:600px){.card.aula{padding:14px 12px 18px;font-size:17px}.card.aula .fig{margin-left:-4px;margin-right:-4px;padding:10px 2px 8px}.tela-h{font-size:19px}.jump button span{display:none}.jump button{padding-right:10px}.next .btn,.treino .row .btn{flex:1 1 auto}.top .wrap{gap:10px}.lvl{display:none}.brand span{display:none}.next,.treino{flex-wrap:wrap}.lvlbox{width:100%}.band-ico{display:none}.opts.vf{grid-template-columns:minmax(0,1fr)}.opt.par{font-size:15px;padding:10px}}
 </style>
 </head>
 <body>
@@ -257,6 +294,13 @@ body.tem-voz .so-voz{display:grid!important}
 <script src="cursos/quimica.js"></script>
 <script src="cursos/astronomia.js"></script>
 <script src="cursos/historia.js"></script>
+<script src="aulas/filosofia.js"></script>
+<script src="aulas/biologia.js"></script>
+<script src="aulas/fisica.js"></script>
+<script src="aulas/matematica.js"></script>
+<script src="aulas/quimica.js"></script>
+<script src="aulas/astronomia.js"></script>
+<script src="aulas/historia.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
