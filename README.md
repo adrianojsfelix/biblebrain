@@ -18,9 +18,21 @@ Abra `index.html` no navegador (funciona direto do arquivo, sem instalar nada). 
 | Sequência | Dias seguidos com pelo menos uma lição concluída |
 | Meta diária | 30 XP por dia |
 | Nível | Sobe conforme o XP total (40, 160, 360, 640 XP…) |
-| Conquistas | 9 medalhas (primeira lição, lição perfeita, 3 e 7 dias, 100 e 500 XP, 3 matérias, unidade completa, todas as matérias) |
+| Conquistas | 12 medalhas (primeira lição, lição perfeita, 3 e 7 dias, 100/500/2.000 XP, 3 matérias, unidade completa, treino, todas as matérias, 30 estrelas) |
+| Caderno de erros | Toda pergunta errada é guardada; o **Treino de revisão** a traz de volta até você acertar (não gasta corações e devolve 1) |
+| Calendário | Grade das últimas 12 semanas com o XP de cada dia |
 
 Uma questão errada volta para o fim da fila: a lição só termina quando todas forem respondidas certo.
+
+## Recursos quando aberto no Claude
+
+Publicada como artefato do Claude, a página ganha três extras (fora dele, simplesmente não aparecem):
+
+- **Tutor com IA**: botão "Explicar melhor" depois de cada resposta, e "Desafio com IA", que cria 5 perguntas novas sobre uma lição já concluída.
+- **Ouvir**: lê em voz alta os cartões e o guia da unidade.
+- **Sincronização**: o progresso fica na sua conta e aparece em qualquer aparelho. Fora do Claude, use Ajustes → Cópia de segurança.
+
+Cada unidade tem um **Guia** (resumo de todos os cartões) no cabeçalho da trilha.
 
 ## Estrutura
 
@@ -37,7 +49,8 @@ Cada curso tem unidades; cada unidade tem lições; cada lição tem **cartões*
   cartoes: ['Texto com <b>destaques</b>…'],
   questoes: [
     { t: 'mc', p: 'Pergunta?', o: ['Certa', 'Errada', 'Errada', 'Errada'], c: 0, e: 'Explicação' },
-    { t: 'vf', p: 'Afirmação.', c: true, e: 'Explicação' }
+    { t: 'vf', p: 'Afirmação.', c: true, e: 'Explicação' },
+    { t: 'pares', p: 'Associe', pares: [['Termo', 'Definição'], ['…', '…']], e: 'Explicação' }
   ] }
 ```
 

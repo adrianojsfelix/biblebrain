@@ -1,12 +1,13 @@
 /* BibleBrain — motor da biblioteca gamificada.
-   Os cursos ficam em cursos/*.js e se registram em window.CURSOS. */
+   Os cursos ficam em cursos/*.js e se registram em window.CURSOS.
+   Recursos opcionais (quando abertos no Claude): sincronização (db), tutor com IA (sample) e leitura em voz alta (tts). */
 {
 const CURSOS = window.CURSOS || [];
 const KEY = 'bb_estado_v1';
 const MAX_COR = 5;               // corações
 const REGEN_MS = 20 * 60 * 1000; // 1 coração a cada 20 min
 const META = 30;                 // meta diária de XP
-const XP_ACERTO = 10, XP_FIM = 20, XP_PERFEITA = 10;
+const TREINO_N = 8;              // perguntas por treino
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,8 +15,9 @@ const dia = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0
 const hoje = () => dia(new Date());
 const ontem = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dia(d); };
 const embaralha = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const semTags = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
 
-/* ---------- ícones (SVG desenhados à mão) ---------- */
+/* ---------- ícones ---------- */
 const I = {
   coluna: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9 16 3l11 6zM7 12h18M9 12v13M14 12v13M18 12v13M23 12v13M5 28h22"/></svg>',
   celula: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><ellipse cx="16" cy="16" rx="13" ry="11"/><circle cx="18" cy="15" r="4.5"/><path d="M8 11c2 1 3 3 2 5M9 22c2-1 4 0 5 1"/></svg>',
@@ -35,13 +37,22 @@ const I = {
   check: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m7 17 6 6 12-13"/></svg>',
   cadeado: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><rect x="7" y="14" width="18" height="13" rx="3"/><path d="M11 14V10a5 5 0 0 1 10 0v4"/></svg>',
   fechar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>',
+  engrenagem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
+  falar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  faisca: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2 6.5L20.5 11 14 13.5 12 20l-2-6.5L3.5 11 10 8.5zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>',
+  alvo: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>',
   medalha: c => `<svg viewBox="0 0 40 40"><path d="M13 2h6l-3 12h-6zM21 2h6l3 12h-6z" fill="${c}" opacity=".55"/><circle cx="20" cy="25" r="12" fill="${c}"/><circle cx="20" cy="25" r="8" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/></svg>`
 };
 
 /* ---------- estado ---------- */
-const padrao = () => ({ xp: 0, coracoes: MAX_COR, cTs: Date.now(), seq: 0, ultimoDia: null, diaXp: {}, licoes: {}, conquistas: [] });
+const padrao = () => ({ xp: 0, coracoes: MAX_COR, cTs: Date.now(), seq: 0, ultimoDia: null, diaXp: {}, licoes: {}, conquistas: [], erros: {}, som: true, upd: 0 });
 let S = padrao();
-const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let DOC = null, tSync = 0;
+const gravarLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const salvar = () => {
+  S.upd = Date.now(); gravarLocal();
+  if (DOC) { clearTimeout(tSync); tSync = setTimeout(() => { DOC.set(JSON.parse(JSON.stringify(S))).catch(() => {}); }, 1500); }
+};
 const carregar = d => {
   let r = d && d.xp !== undefined ? d : null;
   if (!r) { try { r = JSON.parse(localStorage.getItem(KEY)); } catch (e) { r = null; } }
@@ -56,12 +67,56 @@ const seqAtual = () => (S.ultimoDia === hoje() || S.ultimoDia === ontem()) ? S.s
 const nivel = () => Math.floor(Math.sqrt(S.xp / 40)) + 1;
 const xpNivel = n => (n - 1) ** 2 * 40;
 
+/* ---------- recursos do Claude (opcionais) ---------- */
+let IA = null, VOZ = null, SYNC = 'local';
+const usar = async nome => { try { return await window.claude?.use?.(nome) ?? null; } catch (e) { return null; } };
+(async () => { IA = await usar('sample'); if (IA) document.body.classList.add('tem-ia'); })();
+(async () => { VOZ = await usar('tts'); if (VOZ) document.body.classList.add('tem-voz'); })();
+(async () => {
+  const db = await usar('db'), user = await usar('user');
+  if (!db || !user) return;
+  try {
+    const id = await user.id(); if (!id) return;
+    const doc = db.doc('data/users/' + id + '/estado');
+    const snap = await doc.get();
+    if (!snap.exists && snap.metadata && snap.metadata.fromCache) return;
+    const r = snap.exists ? snap.data() : null;
+    if (r && (r.upd || 0) > (S.upd || 0)) { S = Object.assign(padrao(), JSON.parse(JSON.stringify(r))); gravarLocal(); if (!L) rota(); }
+    DOC = doc; SYNC = 'conta';
+    if (!r || (S.upd || 0) > (r.upd || 0)) DOC.set(JSON.parse(JSON.stringify(S))).catch(() => {});
+  } catch (e) {}
+})();
+const falar = async (txt, btn) => {
+  if (!VOZ) return;
+  if (btn) btn.classList.add('on');
+  try { await VOZ.speak(txt, { language: 'pt-BR' }); } catch (e) {}
+  if (btn) btn.classList.remove('on');
+};
+
+/* ---------- sons ---------- */
+let AC = null;
+const som = tipo => {
+  if (!S.som) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const notas = { ok: [660, 880], erro: [220, 180], fim: [523, 659, 784, 1046] }[tipo];
+    notas.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * 0.09;
+      o.type = tipo === 'erro' ? 'sawtooth' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(tipo === 'erro' ? 0.05 : 0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.25);
+    });
+  } catch (e) {}
+};
+
 /* ---------- estrutura dos cursos ---------- */
 const licoesDe = c => c.unidades.flatMap((u, ui) => u.licoes.map((l, li) => ({ c, u, ui, l, li })));
 const feita = l => !!S.licoes[l.id];
 const progresso = c => { const t = licoesDe(c); return t.length ? t.filter(x => feita(x.l)).length / t.length : 0; };
 const proxima = c => licoesDe(c).find(x => !feita(x.l));
 const liberada = (c, id) => { const t = licoesDe(c); const i = t.findIndex(x => x.l.id === id); return i === 0 || (i > 0 && feita(t[i - 1].l)); };
+const porRef = ref => { const [lid, qi] = ref.split('#'); for (const c of CURSOS) for (const x of licoesDe(c)) if (x.l.id === lid) return { c, l: x.l, q: x.l.questoes[+qi] }; return null; };
+const nErros = () => Object.keys(S.erros).filter(porRef).length;
 
 /* ---------- conquistas ---------- */
 const MEDALHAS = [
@@ -71,9 +126,12 @@ const MEDALHAS = [
   { id: 'seq7', nome: 'Semana cheia', desc: '7 dias seguidos', cor: '#e5484d', ok: () => S.seq >= 7 },
   { id: 'xp100', nome: 'Centena', desc: 'Junte 100 XP', cor: '#1d6fe0', ok: () => S.xp >= 100 },
   { id: 'xp500', nome: 'Erudito', desc: 'Junte 500 XP', cor: '#7b4bd6', ok: () => S.xp >= 500 },
-  { id: 'curioso', nome: 'Curioso', desc: 'Estude 3 matérias', cor: '#0aa5a5', ok: () => CURSOS.filter(c => licoesDe(c).some(x => feita(x.l))).length >= 3 },
-  { id: 'unidade', nome: 'Capítulo fechado', desc: 'Termine uma unidade', cor: '#c98a12', ok: () => CURSOS.some(c => c.unidades.some(u => u.licoes.length && u.licoes.every(feita))) },
-  { id: 'polimata', nome: 'Polímata', desc: 'Estude as 7 matérias', cor: '#232a6e', ok: () => CURSOS.every(c => licoesDe(c).some(x => feita(x.l))) }
+  { id: 'xp2000', nome: 'Sábio', desc: 'Junte 2.000 XP', cor: '#2b3480', ok: () => S.xp >= 2000 },
+  { id: 'curioso', nome: 'Curioso', desc: 'Estude 3 matérias', cor: '#0a9a9a', ok: () => CURSOS.filter(c => licoesDe(c).some(x => feita(x.l))).length >= 3 },
+  { id: 'unidade', nome: 'Capítulo fechado', desc: 'Termine uma unidade', cor: '#b87708', ok: () => CURSOS.some(c => c.unidades.some(u => u.licoes.length && u.licoes.every(feita))) },
+  { id: 'treino', nome: 'Volta por cima', desc: 'Faça um treino de erros', cor: '#e0452b', ok: () => (S.treinos || 0) >= 1 },
+  { id: 'polimata', nome: 'Polímata', desc: 'Estude as 7 matérias', cor: '#5b6385', ok: () => CURSOS.every(c => licoesDe(c).some(x => feita(x.l))) },
+  { id: 'estrelas', nome: 'Constelação', desc: 'Junte 30 estrelas', cor: '#ffb400', ok: () => Object.values(S.licoes).reduce((s, x) => s + x.estrelas, 0) >= 30 }
 ];
 const checaMedalhas = () => {
   const novas = MEDALHAS.filter(m => !S.conquistas.includes(m.id) && m.ok());
@@ -84,20 +142,38 @@ const checaMedalhas = () => {
 /* ---------- barra superior ---------- */
 const topo = () => {
   regen();
-  const sq = seqAtual(), n = nivel();
-  $('#topbar').innerHTML = `<button class="brand" data-go="inicio">BibleBrain</button>
+  const sq = seqAtual();
+  $('#topbar').innerHTML = `<button class="brand" data-go="inicio">${I.livro}<span>BibleBrain</span></button>
     <span class="stat" title="Sequência de dias">${sq ? I.chama : I.chamaOff}${sq}</span>
     <span class="stat" title="XP total">${I.xp}${S.xp}</span>
     <span class="stat" title="Corações">${I.cor}${S.coracoes}</span>
-    <span class="stat lvl" title="Nível">Nível ${n}</span>`;
+    <span class="stat lvl" title="Nível">Nível ${nivel()}</span>
+    <button class="ibtn" data-acao="ajustes" aria-label="Ajustes">${I.engrenagem}</button>`;
 };
 
-/* ---------- tela inicial: a estante ---------- */
+/* ---------- tela inicial ---------- */
 const anel = (v, max) => {
   const r = 40, c = 2 * Math.PI * r, p = Math.min(1, v / max);
-  return `<svg class="ring" viewBox="0 0 96 96"><circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>
+  return `<svg class="ring" viewBox="0 0 96 96" role="img" aria-label="${Math.min(v, max)} de ${max} XP hoje"><circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>
     <circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 48 48)"/>
     <text x="48" y="54" text-anchor="middle" font-weight="900" font-size="18" fill="currentColor">${Math.min(v, max)}/${max}</text></svg>`;
+};
+/* calendário de estudo: 12 semanas, uma cor (dourado) do claro ao escuro */
+const calendario = () => {
+  const fim = new Date(); fim.setHours(12, 0, 0, 0);
+  const ini = new Date(fim); ini.setDate(ini.getDate() - fim.getDay() - 7 * 11);
+  const nivelXp = x => !x ? 0 : x < 30 ? 1 : x < 70 ? 2 : x < 140 ? 3 : 4;
+  const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' });
+  let cel = '', semana = 0, diasEstudo = 0;
+  for (let d = new Date(ini); d <= fim; d.setDate(d.getDate() + 1)) {
+    const k = dia(d), x = S.diaXp[k] || 0;
+    if (x) diasEstudo++;
+    if ((fim - d) / 864e5 < fim.getDay() + 1) semana += x;
+    cel += `<i class="h${nivelXp(x)}" title="${fmt.format(d)}: ${x} XP" aria-label="${fmt.format(d)}: ${x} XP"></i>`;
+  }
+  return `<div class="cal-top"><h2>Seu ritmo</h2><span class="mut">${semana} XP nesta semana · ${diasEstudo} ${diasEstudo === 1 ? 'dia' : 'dias'} de estudo</span></div>
+    <div class="cal-wrap"><div class="cal-dias"><span>D</span><span></span><span>T</span><span></span><span>Q</span><span></span><span>S</span></div><div class="cal">${cel}</div></div>
+    <div class="cal-leg"><span>Menos</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>Mais</span></div>`;
 };
 const inicio = () => {
   const alturas = [240, 214, 252, 226, 244, 206, 232];
@@ -109,22 +185,31 @@ const inicio = () => {
   }).join('');
   const recente = Object.entries(S.licoes).sort((a, b) => (b[1].em || 0) - (a[1].em || 0))[0];
   let alvo = null;
-  if (recente) { const c = CURSOS.find(c => licoesDe(c).some(x => x.l.id === recente[0])); if (c) alvo = proxima(c) ? c : null; }
+  if (recente) { const c = CURSOS.find(c => licoesDe(c).some(x => x.l.id === recente[0])); if (c && proxima(c)) alvo = c; }
   alvo = alvo || CURSOS.find(c => proxima(c)) || CURSOS[0];
   const nx = alvo && proxima(alvo);
-  const xpHoje = S.diaXp[hoje()] || 0, n = nivel();
+  const xpHoje = S.diaXp[hoje()] || 0, n = nivel(), ne = nErros(), nFeitas = Object.keys(S.licoes).length;
+  const pctNivel = Math.round((S.xp - xpNivel(n)) / (xpNivel(n + 1) - xpNivel(n)) * 100);
   $('#view').innerHTML = `<div class="wrap">
     <div class="hero"><div><h1>Sua biblioteca</h1><p>Escolha um livro da estante. Cada matéria é um curso em trilha, com lições de 3 a 5 minutos.</p></div>
-      <div class="stat lvl" style="display:flex">Nível ${n} · faltam ${xpNivel(n + 1) - S.xp} XP</div></div>
+      <div class="lvlbox"><b>Nível ${n}</b><div class="mini"><i style="width:${pctNivel}%"></i></div><small>${xpNivel(n + 1) - S.xp} XP para o nível ${n + 1}</small></div></div>
     <div class="shelf">${livros}</div>
     <div class="grid2">
       <div class="panel next" style="--c:${alvo.cor}"><div class="ico">${I[alvo.icone] || I.livro}</div>
-        <div style="flex:1"><small style="color:var(--mut)">${S.xp ? 'Continue de onde parou' : 'Comece por aqui'}</small>
+        <div style="flex:1"><small class="mut">${S.xp ? 'Continue de onde parou' : 'Comece por aqui'}</small>
         <h2>${nx ? esc(nx.l.titulo) : 'Curso concluído'}</h2><p>${esc(alvo.nome)}${nx ? ' · ' + esc(nx.u.titulo) : ''}</p></div>
         ${nx ? `<button class="btn" data-licao="${alvo.id}|${nx.l.id}">Começar</button>` : `<button class="btn" data-go="curso-${alvo.id}">Abrir</button>`}</div>
-      <div class="panel goal">${anel(xpHoje, META)}<div><h2>Meta diária</h2><p style="margin:4px 0 0;color:var(--mut)">${xpHoje >= META ? 'Meta batida hoje. Bom trabalho.' : `Faça ${META} XP hoje para manter o ritmo. Uma lição vale cerca de 70 XP.`}</p></div></div>
+      <div class="panel goal">${anel(xpHoje, META)}<div><h2>Meta diária</h2><p class="mut">${xpHoje >= META ? 'Meta batida hoje. Bom trabalho.' : `Faça ${META} XP hoje para manter a sequência viva. Uma lição vale cerca de 70 XP.`}</p></div></div>
     </div>
-    <h2>Conquistas</h2>
+    <div class="grid2">
+      <div class="panel">${calendario()}</div>
+      <div class="panel treino"><div class="ico" style="--c:var(--bad)">${I.alvo}</div><div style="flex:1">
+        <h2>Treino de revisão</h2>
+        <p class="mut">${nFeitas ? (ne ? `${ne} ${ne === 1 ? 'pergunta' : 'perguntas'} no seu caderno de erros. O treino mistura essas com outras das lições concluídas.` : 'Seu caderno de erros está vazio. O treino sorteia perguntas das lições concluídas.') : 'Conclua uma lição para liberar o treino.'} Não gasta corações e devolve 1.</p>
+        <div class="row"><button class="btn" style="--c:var(--bad)" data-acao="treino" ${nFeitas ? '' : 'disabled'}>Treinar</button>
+        <button class="btn ghost so-ia" data-acao="desafio" ${nFeitas ? '' : 'disabled'}>${I.faisca}Desafio com IA</button></div></div></div>
+    </div>
+    <h2>Conquistas <small class="mut">${S.conquistas.length} de ${MEDALHAS.length}</small></h2>
     <div class="medals">${MEDALHAS.map(m => `<div class="medal ${S.conquistas.includes(m.id) ? '' : 'off'}">${I.medalha(m.cor)}<div><b>${m.nome}</b><small>${m.desc}</small></div></div>`).join('')}</div>
   </div>`;
 };
@@ -140,125 +225,269 @@ const curso = c => {
       const dx = Math.round(Math.sin(k++ * 1.1) * 70);
       const ok = feita(l), lib = liberada(c, l.id), cur = atual && atual.l.id === l.id;
       const est = ok ? S.licoes[l.id].estrelas : 0;
-      return `<div class="node ${lib ? '' : 'lock'} ${cur ? 'cur' : ''}" style="transform:translateX(${dx}px)">
+      return `<div class="node ${ok ? 'ok' : ''} ${lib ? '' : 'lock'} ${cur ? 'cur' : ''}" style="transform:translateX(${dx}px)">
+        ${cur ? '<em class="balao">Começar</em>' : ''}
         <button ${lib ? `data-licao="${c.id}|${l.id}"` : 'disabled'} aria-label="${esc(l.titulo)}${ok ? ', concluída' : lib ? '' : ', bloqueada'}">${ok ? I.check : lib ? I.estrela.replace('#ffb400', '#fff') : I.cadeado}</button>
         ${ok ? `<div class="stars">${[1, 2, 3].map(i => i <= est ? I.estrela : I.estrelaOff).join('')}</div>` : ''}
         <span>${esc(l.titulo)}</span></div>`;
     }).join('');
-    return `<div class="unit"><small>Unidade ${ui + 1}</small><h2>${esc(u.titulo)}</h2></div>${nos}`;
+    const pu = u.licoes.filter(feita).length;
+    return `<div class="unit"><div><small>Unidade ${ui + 1} · ${pu}/${u.licoes.length}</small><h2>${esc(u.titulo)}</h2></div><button class="guia" data-guia="${c.id}|${ui}">${I.livro}Guia</button></div><div class="trail"><svg class="rail" aria-hidden="true"></svg>${nos}</div>`;
   }).join('');
+  const temFeita = t.some(x => feita(x.l));
   $('#view').innerHTML = `<div class="band" style="--c:${c.cor}"><div class="wrap">
       <button class="back" data-go="inicio">← Estante</button>
-      <h1>${esc(c.nome)}</h1><p>${esc(c.descricao)}</p>
+      <div class="band-row"><div><h1>${esc(c.nome)}</h1><p>${esc(c.descricao)}</p></div>
+      <div class="band-ico">${I[c.icone] || I.livro}</div></div>
       <div class="bar"><i style="width:${p * 100}%"></i></div>
-      <p style="font-size:14px">${t.filter(x => feita(x.l)).length} de ${t.length} lições disponíveis concluídas</p></div></div>
+      <p style="font-size:14px">${t.filter(x => feita(x.l)).length} de ${t.length} lições disponíveis concluídas</p>
+      ${temFeita ? `<button class="btn light so-ia" data-desafio="${c.id}">${I.faisca}Desafio extra com IA</button>` : ''}</div></div>
     <div class="wrap" style="--c:${c.cor}"><div class="path">${und}</div></div>`;
+  requestAnimationFrame(trilhos);
+};
+/* desenha a linha que liga as lições de cada unidade */
+const trilhos = () => {
+  document.querySelectorAll('.trail').forEach(tr => {
+    const svg = tr.querySelector('.rail'), box = tr.getBoundingClientRect();
+    const nos = [...tr.querySelectorAll('.node')];
+    const pts = nos.map(n => { const r = n.querySelector('button').getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; });
+    let d = '';
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], my = (y0 + y1) / 2;
+      const cor = nos[i - 1].classList.contains('ok') ? 'var(--c)' : 'var(--line)';
+      d += `<path d="M${x0} ${y0}C${x0} ${my} ${x1} ${my} ${x1} ${y1}" stroke="${cor}"/>`;
+    }
+    svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    svg.innerHTML = d;
+  });
 };
 
-/* ---------- lição ---------- */
+/* ---------- painel (guia, ajustes, tutor) ---------- */
+const sheet = $('#sheet');
+const abrirPainel = (titulo, html) => {
+  sheet.innerHTML = `<div class="sheet-in" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="sheet-top"><h2>${esc(titulo)}</h2><button class="x" data-acao="fechar-painel" aria-label="Fechar">${I.fechar}</button></div><div class="sheet-body">${html}</div></div>`;
+  sheet.hidden = false;
+  const b = sheet.querySelector('.x'); if (b) b.focus({ preventScroll: true });
+};
+const fecharPainel = () => { sheet.hidden = true; sheet.innerHTML = ''; if (VOZ) try { VOZ.stop(); } catch (e) {} };
+const guia = (cid, ui) => {
+  const c = CURSOS.find(x => x.id === cid), u = c && c.unidades[+ui]; if (!u) return;
+  abrirPainel(`Guia: ${u.titulo}`, `<p class="mut">Resumo de todas as lições da unidade, para reler antes ou depois de praticar.</p>` +
+    u.licoes.map(l => `<section class="gsec" style="--c:${c.cor}"><div class="gsec-top"><h3>${esc(l.titulo)}</h3><button class="ibtn so-voz" data-falar="${l.id}" aria-label="Ouvir">${I.falar}</button></div>${(l.cartoes || []).map(x => `<p>${x}</p>`).join('')}</section>`).join(''));
+};
+const ajustes = () => {
+  let codigo = '';
+  try { codigo = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); } catch (e) {}
+  abrirPainel('Ajustes', `
+    <div class="setrow"><div><b>Sons</b><p class="mut">Efeitos ao acertar, errar e concluir.</p></div><button class="btn ${S.som ? '' : 'ghost'}" data-acao="som">${S.som ? 'Ligados' : 'Desligados'}</button></div>
+    <div class="setrow"><div><b>Onde seu progresso fica</b><p class="mut">${SYNC === 'conta' ? 'Sincronizado com a sua conta Claude: abra em outro aparelho e ele estará lá.' : 'Salvo só neste navegador. Use a cópia de segurança abaixo para levar a outro aparelho.'}</p></div></div>
+    <b>Cópia de segurança</b><p class="mut">Copie este código e guarde. Para restaurar, cole no campo de baixo.</p>
+    <textarea id="bk-out" readonly rows="3">${esc(codigo)}</textarea>
+    <div class="row"><button class="btn ghost" data-acao="copiar">Copiar código</button></div>
+    <label for="bk-in"><b>Restaurar</b></label><textarea id="bk-in" rows="3" placeholder="Cole aqui o código da cópia de segurança"></textarea>
+    <div class="row"><button class="btn ghost" data-acao="importar">Restaurar progresso</button></div>
+    <div class="setrow danger"><div><b>Recomeçar do zero</b><p class="mut">Apaga XP, lições, conquistas e caderno de erros.</p></div><button class="btn" style="--c:var(--bad)" data-acao="zerar">Apagar progresso</button></div>`);
+};
+
+/* ---------- tutor com IA ---------- */
+let abortar = null;
+const descreveQ = q => q.t === 'pares' ? `Associação de pares: ${q.pares.map(p => p[0] + ' → ' + p[1]).join('; ')}` :
+  `Pergunta: ${q.p}\nOpções: ${opcoes(q).join(' | ')}\nResposta certa: ${opcoes(q)[correta(q)]}`;
+const explicar = async () => {
+  if (!IA || !L) return;
+  const it = L.qs[L.fila[0]], q = it.q;
+  const minha = q.t !== 'pares' && L.escolha !== null ? opcoes(q)[L.escolha] : null;
+  abrirPainel('Tutor', `<p class="tutor-q">${esc(q.p || 'Associe os pares')}</p><div class="tutor" id="tutor">Pensando…</div><p class="mut small">Resposta gerada por IA. Confira em outras fontes se algo parecer estranho.</p>`);
+  const el = $('#tutor');
+  if (abortar) abortar.abort(); abortar = new AbortController();
+  const prompt = `Você é um professor paciente explicando para um adulto que estuda por conta própria, em português do Brasil.\nMatéria: ${L.cursoNome}. Lição: ${L.titulo}.\n${descreveQ(q)}\n${minha ? `O aluno respondeu: ${minha}.` : ''}\nExplique em até 150 palavras, em texto simples sem markdown: por que a resposta certa está certa, ${minha && L.resp === 'erro' ? 'por que a escolha do aluno é um engano comum, ' : ''}e dê um exemplo ou uma imagem mental que ajude a lembrar.`;
+  try { await IA(prompt, { signal: abortar.signal, onText: ({ text }) => { if (el.isConnected) el.textContent = text; } }); }
+  catch (e) { if (el.isConnected) el.textContent = e && e.code === 'rate_limited' ? 'Muitas perguntas seguidas. Tente de novo em um minuto.' : e && e.code === 'not_granted' ? 'O tutor está desligado nas permissões desta página.' : 'Não foi possível falar com o tutor agora.'; }
+};
+const valida = x => x && typeof x.p === 'string' && Array.isArray(x.o) && x.o.length === 4 && x.o.every(o => typeof o === 'string' && o.trim()) && Number.isInteger(x.c) && x.c >= 0 && x.c < 4;
+let gerando = false;
+const desafio = async cid => {
+  if (!IA || gerando) return;
+  const feitas = CURSOS.filter(c => !cid || c.id === cid).flatMap(licoesDe).filter(x => feita(x.l));
+  if (!feitas.length) return aviso('Conclua uma lição primeiro.');
+  const x = feitas[Math.floor(Math.random() * feitas.length)];
+  gerando = true; aviso(`Criando um desafio sobre "${x.l.titulo}"…`, 20000);
+  const base = semTags((x.l.cartoes || []).join(' ')), ja = x.l.questoes.map(q => q.p).join(' / ');
+  const prompt = `Crie 5 perguntas de múltipla escolha NOVAS, em português do Brasil, para revisar e aprofundar esta lição.\nMatéria: ${x.c.nome}. Lição: ${x.l.titulo}.\nConteúdo da lição: ${base}\nPerguntas que já existem (não repita): ${ja}\nRegras: fatos corretos e verificáveis; uma única opção certa; 4 opções curtas e plausíveis; dificuldade um pouco acima da lição; explicação de 1 a 2 frases.\nResponda só com JSON: {"questoes":[{"p":"pergunta","o":["a","b","c","d"],"c":0,"e":"explicação"}]} onde c é o índice da opção certa.`;
+  try {
+    const v = await IA.json(prompt);
+    const arr = (Array.isArray(v) ? v : v && v.questoes) || [];
+    const qs = arr.filter(valida).slice(0, 5).map(q => ({ q: { t: 'mc', p: q.p, o: q.o, c: q.c, e: typeof q.e === 'string' ? q.e : '' } }));
+    if (qs.length < 3) throw new Error('poucas');
+    $('.toast') && $('.toast').remove();
+    sessao({ modo: 'ia', c: x.c, titulo: 'Desafio: ' + x.l.titulo, qs });
+  } catch (e) { aviso(e && e.code === 'rate_limited' ? 'Muitos pedidos seguidos. Tente em um minuto.' : 'Não consegui criar o desafio agora.'); }
+  gerando = false;
+};
+
+/* ---------- sessões: lição, revisão, treino, desafio ---------- */
 let L = null;
 const play = $('#play');
+const opcoes = q => q.t === 'vf' ? ['Verdadeiro', 'Falso'] : q.o;
+const correta = q => q.t === 'vf' ? (q.c ? 0 : 1) : q.c;
+const sessao = o => {
+  L = Object.assign({ cartoes: [], fase: 'q', ci: 0, erros: 0, acertos: 0, escolha: null, resp: null, ordem: {}, pz: null }, o);
+  L.cursoNome = o.c.nome; L.cor = o.c.cor;
+  if (L.cartoes.length) L.fase = 'cartao';
+  L.fila = o.modo === 'treino' ? L.qs.map((_, i) => i) : embaralha(L.qs.map((_, i) => i));
+  L.total = L.qs.length;
+  play.hidden = false; play.style.setProperty('--c', L.cor); document.body.style.overflow = 'hidden';
+  desenha();
+};
 const iniciar = (cid, lid) => {
   regen();
   const c = CURSOS.find(x => x.id === cid); if (!c) return;
   const it = licoesDe(c).find(x => x.l.id === lid); if (!it || !liberada(c, lid)) return;
   const revisao = feita(it.l);
-  if (!revisao && S.coracoes <= 0) { aviso('Sem corações. Revise uma lição já concluída para ganhar 1, ou espere: volta 1 a cada 20 minutos.'); return; }
-  L = { c, it, revisao, fase: it.l.cartoes && it.l.cartoes.length ? 'cartao' : 'q', ci: 0, fila: embaralha(it.l.questoes.map((_, i) => i)), total: it.l.questoes.length, erros: 0, acertos: 0, escolha: null, resp: null, ordem: {} };
-  play.hidden = false; play.style.setProperty('--c', c.cor); document.body.style.overflow = 'hidden';
-  desenha();
+  if (!revisao && S.coracoes <= 0) { aviso('Sem corações. Faça um treino ou revise uma lição concluída para ganhar 1, ou espere: volta 1 a cada 20 minutos.'); return; }
+  sessao({ modo: revisao ? 'revisao' : 'licao', c, it, titulo: it.l.titulo, unidade: it.u.titulo, cartoes: revisao ? [] : (it.l.cartoes || []), qs: it.l.questoes.map((q, i) => ({ q, ref: it.l.id + '#' + i })) });
+};
+const treino = () => {
+  const feitas = CURSOS.flatMap(licoesDe).filter(x => feita(x.l));
+  if (!feitas.length) return aviso('Conclua uma lição para liberar o treino.');
+  const errosRefs = Object.keys(S.erros).filter(porRef).sort((a, b) => S.erros[b] - S.erros[a]).slice(0, TREINO_N);
+  const resto = embaralha(feitas.flatMap(x => x.l.questoes.map((_, i) => x.l.id + '#' + i)).filter(r => !errosRefs.includes(r)));
+  const refs = embaralha(errosRefs.concat(resto.slice(0, TREINO_N - errosRefs.length)));
+  const qs = refs.map(ref => { const p = porRef(ref); return { q: p.q, ref, curso: p.c.nome }; });
+  sessao({ modo: 'treino', c: { nome: 'Várias matérias', cor: '#e5484d' }, titulo: 'Treino de revisão', qs });
 };
 const fechar = () => { L = null; play.hidden = true; document.body.style.overflow = ''; rota(); };
-const opcoes = q => q.t === 'vf' ? ['Verdadeiro', 'Falso'] : q.o;
-const correta = q => q.t === 'vf' ? (q.c ? 0 : 1) : q.c;
+
+const desenhaPares = (q, qi) => {
+  if (!L.pz || L.pz.qi !== qi) L.pz = { qi, l: null, r: null, feitos: [], errou: false, flash: null, esq: embaralha(q.pares.map((_, i) => i)), dir: embaralha(q.pares.map((_, i) => i)) };
+  const z = L.pz;
+  const b = (lado, i, txt) => {
+    const done = z.feitos.includes(i), sel = z[lado] === i, fl = z.flash && z.flash[lado] === i;
+    return `<button class="opt par ${done ? 'good' : fl ? 'wrong' : sel ? 'sel' : ''}" data-par="${lado}${i}" ${done || L.resp ? 'disabled' : ''}>${esc(txt)}</button>`;
+  };
+  return `<div class="pares"><div>${z.esq.map(i => b('l', i, q.pares[i][0])).join('')}</div><div>${z.dir.map(i => b('r', i, q.pares[i][1])).join('')}</div></div>`;
+};
 const desenha = () => {
   if (!L) return;
-  const { c, it } = L, l = it.l;
-  const nCart = (l.cartoes || []).length;
-  const passos = nCart + L.total;
+  const nCart = L.cartoes.length, passos = nCart + L.total;
   const feitos = L.fase === 'cartao' ? L.ci : L.fase === 'fim' || L.fase === 'falhou' ? passos : nCart + (L.total - L.fila.length);
-  const cab = `<div class="phead"><button class="x" data-acao="sair" aria-label="Sair da lição">${I.fechar}</button>
+  const contaCor = L.modo === 'licao';
+  const cab = `<div class="phead"><button class="x" data-acao="sair" aria-label="Sair">${I.fechar}</button>
     <div class="pbar"><i style="width:${feitos / passos * 100}%"></i></div>
-    <span class="stat">${L.revisao ? '<small style="color:var(--mut)">Revisão</small>' : I.cor + S.coracoes}</span></div>`;
+    <span class="stat">${contaCor ? I.cor + S.coracoes : `<small class="mut">${{ revisao: 'Revisão', treino: 'Treino', ia: 'Desafio' }[L.modo]}</small>`}</span></div>`;
   let corpo = '', pe = '';
   if (L.fase === 'cartao') {
-    corpo = `<span class="tag">${esc(it.u.titulo)} · aprenda</span><h2 class="q">${esc(l.titulo)}</h2><div class="card">${l.cartoes[L.ci]}</div>`;
-    pe = `<div class="pfoot"><div class="in"><span style="color:var(--mut)">Cartão ${L.ci + 1} de ${nCart}</span><button class="btn" data-acao="seguir">Continuar</button></div></div>`;
+    corpo = `<span class="tag">${esc(L.unidade)} · aprenda</span><h2 class="q">${esc(L.titulo)}</h2>
+      <div class="card"><div class="card-num">${L.ci + 1}/${nCart}</div>${L.cartoes[L.ci]}<button class="ibtn so-voz card-voz" data-acao="ouvir" aria-label="Ouvir este cartão">${I.falar}</button></div>`;
+    pe = `<div class="pfoot"><div class="in">${L.ci > 0 ? '<button class="btn ghost" data-acao="voltar">Voltar</button>' : '<span></span>'}<button class="btn" data-acao="seguir">Continuar</button></div></div>`;
   } else if (L.fase === 'q') {
-    const qi = L.fila[0], q = l.questoes[qi];
-    if (!L.ordem[qi]) L.ordem[qi] = q.t === 'vf' ? [0, 1] : embaralha(q.o.map((_, i) => i));
-    const ops = opcoes(q), cor = correta(q);
-    corpo = `<span class="tag">${q.t === 'vf' ? 'Verdadeiro ou falso?' : 'Escolha a resposta certa'}</span><h2 class="q">${esc(q.p)}</h2>
-      <div class="opts">${L.ordem[qi].map((oi, n) => {
-        let cls = '';
-        if (L.resp) cls = oi === cor ? 'good' : oi === L.escolha ? 'wrong' : '';
-        else if (oi === L.escolha) cls = 'sel';
-        return `<button class="opt ${cls}" data-op="${oi}" ${L.resp ? 'disabled' : ''}><kbd>${n + 1}</kbd><span>${esc(ops[oi])}</span></button>`;
-      }).join('')}</div>`;
-    if (!L.resp) pe = `<div class="pfoot"><div class="in"><span></span><button class="btn" data-acao="verificar" ${L.escolha === null ? 'disabled' : ''}>Verificar</button></div></div>`;
-    else {
+    const qi = L.fila[0], it = L.qs[qi], q = it.q;
+    const tag = q.t === 'pares' ? 'Associe os pares' : q.t === 'vf' ? 'Verdadeiro ou falso?' : 'Escolha a resposta certa';
+    const origem = it.curso ? `<span class="tag mut">${esc(it.curso)}</span> ` : '';
+    const repetida = it.ref && S.erros[it.ref] && L.modo !== 'licao' ? ' <span class="tag rep">do seu caderno de erros</span>' : '';
+    if (q.t === 'pares') {
+      corpo = `${origem}<span class="tag">${tag}</span>${repetida}<h2 class="q">${esc(q.p || 'Toque em um item de cada coluna')}</h2>${desenhaPares(q, qi)}`;
+      if (!L.resp) pe = `<div class="pfoot"><div class="in"><span class="mut">Toque em um item à esquerda e no par dele à direita.</span></div></div>`;
+    } else {
+      if (!L.ordem[qi]) L.ordem[qi] = q.t === 'vf' ? [0, 1] : embaralha(q.o.map((_, i) => i));
+      const ops = opcoes(q), cor = correta(q);
+      corpo = `${origem}<span class="tag">${tag}</span>${repetida}<h2 class="q">${esc(q.p)}</h2>
+        <div class="opts ${q.t === 'vf' ? 'vf' : ''}">${L.ordem[qi].map((oi, n) => {
+          let cls = '';
+          if (L.resp) cls = oi === cor ? 'good' : oi === L.escolha ? 'wrong' : '';
+          else if (oi === L.escolha) cls = 'sel';
+          return `<button class="opt ${cls}" data-op="${oi}" ${L.resp ? 'disabled' : ''}><kbd>${n + 1}</kbd><span>${esc(ops[oi])}</span></button>`;
+        }).join('')}</div>`;
+      if (!L.resp) pe = `<div class="pfoot"><div class="in"><span></span><button class="btn" data-acao="verificar" ${L.escolha === null ? 'disabled' : ''}>Verificar</button></div></div>`;
+    }
+    if (L.resp) {
       const ok = L.resp === 'ok';
-      pe = `<div class="pfoot ${ok ? 'ok' : 'bad'}"><div class="in"><div class="fb"><b>${ok ? 'Isso mesmo!' : 'Resposta certa: ' + esc(ops[cor])}</b>${q.e ? `<p>${esc(q.e)}</p>` : ''}</div><button class="btn" data-acao="seguir">Continuar</button></div></div>`;
+      const titulo = ok ? ['Isso mesmo!', 'Muito bem!', 'Certíssimo!', 'Mandou bem!'][L.acertos % 4] : q.t === 'pares' ? 'Quase: houve trocas no caminho' : 'Resposta certa: ' + esc(opcoes(q)[correta(q)]);
+      pe = `<div class="pfoot ${ok ? 'ok' : 'bad'}"><div class="in"><div class="fb"><b>${titulo}</b>${q.e ? `<p>${esc(q.e)}</p>` : ''}</div>
+        <div class="row"><button class="btn ghost so-ia" data-acao="explicar">${I.faisca}Explicar melhor</button><button class="btn" data-acao="seguir">Continuar</button></div></div></div>`;
     }
   } else if (L.fase === 'fim') {
-    const r = L.res;
-    corpo = `<div class="done"><div class="big">${r.estrelas === 3 ? I.medalha('#ffb400') : I.medalha(c.cor)}</div><h1>Lição concluída!</h1>
-      <div class="stars" style="justify-content:center;margin-top:10px">${[1, 2, 3].map(i => i <= r.estrelas ? I.estrela : I.estrelaOff).join('').replace(/<svg /g, '<svg style="width:34px;height:34px" ')}</div>
+    const r = L.res, lic = L.modo === 'licao' || L.modo === 'revisao';
+    corpo = `<div class="done"><div class="confete" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i % 7) * 0.08}s;--h:${(i * 53) % 360}"></i>`).join('')}</div>
+      <div class="big">${r.estrelas === 3 ? I.medalha('#ffb400') : I.medalha(L.cor)}</div><h1>${{ licao: 'Lição concluída!', revisao: 'Revisão concluída!', treino: 'Treino concluído!', ia: 'Desafio concluído!' }[L.modo]}</h1>
+      ${lic ? `<div class="stars big-stars">${[1, 2, 3].map(i => i <= r.estrelas ? I.estrela : I.estrelaOff).join('')}</div>` : ''}
       <div class="tiles"><div class="tile"><small>XP ganho</small><b>+${r.xp}</b></div><div class="tile"><small>Precisão</small><b>${r.prec}%</b></div><div class="tile"><small>Sequência</small><b>${S.seq} ${S.seq === 1 ? 'dia' : 'dias'}</b></div></div>
-      ${r.medalhas.length ? `<p>Nova conquista: <b>${r.medalhas.map(m => esc(m.nome)).join(', ')}</b></p>` : ''}
-      ${L.revisao ? '<p style="color:var(--mut)">Revisão concluída: +1 coração.</p>' : ''}</div>`;
-    const nx = proxima(c);
-    pe = `<div class="pfoot"><div class="in"><button class="btn ghost" data-acao="sair">Voltar à trilha</button>${nx ? `<button class="btn" data-licao="${c.id}|${nx.l.id}">Próxima lição</button>` : ''}</div></div>`;
+      ${r.medalhas.length ? `<div class="nova">${I.medalha(r.medalhas[0].cor)}<div><small class="mut">Nova conquista</small><b>${r.medalhas.map(m => esc(m.nome)).join(', ')}</b></div></div>` : ''}
+      ${L.modo !== 'licao' ? '<p class="mut">+1 coração por praticar.</p>' : ''}</div>`;
+    const nx = lic ? proxima(L.c) : null;
+    pe = `<div class="pfoot"><div class="in"><button class="btn ghost" data-acao="sair">${lic ? 'Voltar à trilha' : 'Voltar'}</button>
+      <div class="row">${lic ? `<button class="btn ghost so-ia" data-desafio="${L.c.id}">${I.faisca}Desafio extra</button>` : ''}${nx ? `<button class="btn" data-licao="${L.c.id}|${nx.l.id}">Próxima lição</button>` : ''}</div></div></div>`;
   } else if (L.fase === 'falhou') {
-    corpo = `<div class="done"><div class="big" style="color:var(--mut)">${I.corOff.replace('<svg ', '<svg style="width:120px;height:120px" ')}</div><h1>Acabaram os corações</h1>
-      <p style="color:var(--mut)">Errar faz parte. Revise uma lição já concluída para ganhar 1 coração, ou volte em 20 minutos.</p></div>`;
-    pe = `<div class="pfoot"><div class="in"><span></span><button class="btn" data-acao="sair">Voltar à trilha</button></div></div>`;
+    corpo = `<div class="done"><div class="big" style="color:var(--mut)">${I.corOff}</div><h1>Acabaram os corações</h1>
+      <p class="mut">Errar faz parte. Faça um treino de revisão para ganhar 1 coração, ou volte em 20 minutos.</p></div>`;
+    pe = `<div class="pfoot"><div class="in"><button class="btn ghost" data-acao="sair">Voltar</button><button class="btn" style="--c:var(--bad)" data-acao="treino">Treinar agora</button></div></div>`;
   }
   play.innerHTML = cab + `<div class="pbody"><div class="pin">${corpo}</div></div>` + pe;
-  const foco = play.querySelector('.pfoot .btn:not([disabled])') || play.querySelector('.opt');
-  if (foco && L.fase !== 'q') foco.focus({ preventScroll: true });
+  const foco = play.querySelector('.pfoot .btn:not([disabled]):last-child') || play.querySelector('.pfoot .btn:not([disabled])');
+  if (foco && (L.fase !== 'q' || L.resp)) foco.focus({ preventScroll: true });
+};
+const registrar = ok => {
+  const it = L.qs[L.fila[0]];
+  if (ok) {
+    L.resp = 'ok'; L.acertos++;
+    if (it.ref && S.erros[it.ref] && L.modo !== 'licao') { if (--S.erros[it.ref] <= 0) delete S.erros[it.ref]; }
+  } else {
+    L.resp = 'erro'; L.erros++;
+    if (it.ref) S.erros[it.ref] = (S.erros[it.ref] || 0) + 1;
+    if (L.modo === 'licao') { regen(); S.coracoes = Math.max(0, S.coracoes - 1); }
+  }
+  salvar(); som(ok ? 'ok' : 'erro'); desenha();
 };
 const verificar = () => {
   if (!L || L.fase !== 'q' || L.resp || L.escolha === null) return;
-  const q = L.it.l.questoes[L.fila[0]];
-  if (L.escolha === correta(q)) { L.resp = 'ok'; L.acertos++; }
-  else { L.resp = 'erro'; L.erros++; if (!L.revisao) { regen(); S.coracoes = Math.max(0, S.coracoes - 1); salvar(); } }
+  registrar(L.escolha === correta(L.qs[L.fila[0]].q));
+};
+const tocaPar = cod => {
+  const z = L.pz; if (!z || L.resp) return;
+  const lado = cod[0], i = +cod.slice(1);
+  z.flash = null; z[lado] = z[lado] === i ? null : i;
+  if (z.l !== null && z.r !== null) {
+    if (z.l === z.r) { z.feitos.push(z.l); som('ok'); }
+    else { z.errou = true; z.flash = { l: z.l, r: z.r }; som('erro'); setTimeout(() => { if (L && L.pz === z) { z.flash = null; desenha(); } }, 650); }
+    z.l = z.r = null;
+  }
+  if (z.feitos.length === L.qs[L.fila[0]].q.pares.length) return registrar(!z.errou);
   desenha();
 };
 const seguir = () => {
   if (!L) return;
-  if (L.fase === 'cartao') { L.ci++; if (L.ci >= L.it.l.cartoes.length) L.fase = 'q'; return desenha(); }
+  if (L.fase === 'cartao') { L.ci++; if (L.ci >= L.cartoes.length) L.fase = 'q'; return desenha(); }
   if (L.fase !== 'q' || !L.resp) return;
   const qi = L.fila.shift();
-  if (L.resp === 'erro') L.fila.push(qi);
-  L.resp = null; L.escolha = null;
-  if (!L.revisao && S.coracoes <= 0 && L.fila.length) { L.fase = 'falhou'; topo(); return desenha(); }
+  if (L.resp === 'erro' && L.qs[qi].q.t !== 'pares') L.fila.push(qi);
+  L.resp = null; L.escolha = null; L.pz = null;
+  if (L.modo === 'licao' && S.coracoes <= 0 && L.fila.length) { L.fase = 'falhou'; topo(); return desenha(); }
   if (!L.fila.length) concluir();
   desenha();
 };
 const concluir = () => {
-  const l = L.it.l;
-  const estrelas = L.erros === 0 ? 3 : L.erros <= 2 ? 2 : 1;
-  const xp = L.total * XP_ACERTO + XP_FIM + (L.erros === 0 ? XP_PERFEITA : 0);
-  const ganho = L.revisao ? Math.round(xp / 2) : xp;
+  const perf = L.erros === 0;
+  const estrelas = perf ? 3 : L.erros <= 2 ? 2 : 1;
+  const base = L.total * 10 + 20 + (perf ? 10 : 0);
+  const ganho = L.modo === 'licao' ? base : L.modo === 'revisao' ? Math.round(base / 2) : L.total * 5 + 10;
   S.xp += ganho;
   const d = hoje();
   S.diaXp[d] = (S.diaXp[d] || 0) + ganho;
   if (S.ultimoDia !== d) { S.seq = S.ultimoDia === ontem() ? S.seq + 1 : 1; S.ultimoDia = d; }
-  const ant = S.licoes[l.id];
-  S.licoes[l.id] = { estrelas: Math.max(estrelas, ant ? ant.estrelas : 0), vezes: (ant ? ant.vezes : 0) + 1, em: Date.now() };
-  if (L.revisao) S.coracoes = Math.min(MAX_COR, S.coracoes + 1);
+  if (L.it) { const id = L.it.l.id, ant = S.licoes[id]; S.licoes[id] = { estrelas: Math.max(estrelas, ant ? ant.estrelas : 0), vezes: (ant ? ant.vezes : 0) + 1, em: Date.now() }; }
+  if (L.modo !== 'licao') S.coracoes = Math.min(MAX_COR, S.coracoes + 1);
+  if (L.modo === 'treino') S.treinos = (S.treinos || 0) + 1;
   const medalhas = checaMedalhas();
-  salvar(); topo();
+  salvar(); topo(); som('fim');
   L.fase = 'fim';
   L.res = { estrelas, xp: ganho, prec: Math.round(L.total / (L.total + L.erros) * 100), medalhas };
 };
 
 /* ---------- avisos, rotas e eventos ---------- */
 let tAviso;
-const aviso = msg => {
+const aviso = (msg, ms) => {
   let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-  t.textContent = msg; clearTimeout(tAviso); tAviso = setTimeout(() => t.remove(), 4200);
+  t.textContent = msg; clearTimeout(tAviso); tAviso = setTimeout(() => t.remove(), ms || 4200);
 };
 const rota = () => {
   topo();
@@ -267,23 +496,57 @@ const rota = () => {
   if (c) curso(c); else inicio();
 };
 const ir = alvo => { if (location.hash.slice(1) === alvo) rota(); else location.hash = alvo; window.scrollTo(0, 0); };
+let confirmaZerar = false;
+const acoes = {
+  sair: fechar, verificar, seguir,
+  voltar: () => { if (L && L.ci > 0) { L.ci--; desenha(); } },
+  ouvir: b => L && falar(semTags(L.cartoes[L.ci]), b),
+  explicar, treino: () => { if (L) { L = null; } treino(); },
+  desafio: () => desafio(null),
+  ajustes, 'fechar-painel': fecharPainel,
+  som: () => { S.som = !S.som; salvar(); ajustes(); },
+  copiar: () => { const t = $('#bk-out'); navigator.clipboard.writeText(t.value).then(() => aviso('Código copiado.'), () => { t.select(); aviso('Selecionei o código: copie com Ctrl+C.'); }); },
+  importar: () => {
+    try {
+      const r = JSON.parse(decodeURIComponent(escape(atob($('#bk-in').value.trim()))));
+      if (typeof r.xp !== 'number' || typeof r.licoes !== 'object') throw 0;
+      S = Object.assign(padrao(), r); salvar(); fecharPainel(); rota(); aviso('Progresso restaurado.');
+    } catch (e) { aviso('Esse código não parece uma cópia de segurança válida.'); }
+  },
+  zerar: b => {
+    if (!confirmaZerar) { confirmaZerar = true; b.textContent = 'Toque de novo para confirmar'; setTimeout(() => { confirmaZerar = false; }, 4000); return; }
+    confirmaZerar = false; const som0 = S.som; S = padrao(); S.som = som0; salvar(); fecharPainel(); rota(); aviso('Progresso apagado. Bom recomeço!');
+  }
+};
 document.addEventListener('click', e => {
+  if (e.target === sheet) return fecharPainel();
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.go) { if (L) fechar(); return ir(b.dataset.go); }
+  if (b.dataset.go) { if (L) fechar(); fecharPainel(); return ir(b.dataset.go); }
   if (b.dataset.licao) { const [cid, lid] = b.dataset.licao.split('|'); return iniciar(cid, lid); }
+  if (b.dataset.desafio) { if (L) fechar(); return desafio(b.dataset.desafio); }
+  if (b.dataset.guia) { const [cid, ui] = b.dataset.guia.split('|'); return guia(cid, ui); }
+  if (b.dataset.falar) { const p = CURSOS.flatMap(licoesDe).find(x => x.l.id === b.dataset.falar); return p && falar(p.l.titulo + '. ' + semTags((p.l.cartoes || []).join(' ')), b); }
+  if (b.dataset.par && L) return tocaPar(b.dataset.par);
   if (b.dataset.op !== undefined && L && !L.resp) { L.escolha = +b.dataset.op; return desenha(); }
-  const a = b.dataset.acao;
-  if (a === 'sair') fechar(); else if (a === 'verificar') verificar(); else if (a === 'seguir') seguir();
+  const f = acoes[b.dataset.acao]; if (f) f(b);
 });
 document.addEventListener('keydown', e => {
+  if (!sheet.hidden) { if (e.key === 'Escape') fecharPainel(); return; }
   if (!L) return;
+  if (e.target.closest && e.target.closest('textarea')) return;
   if (e.key === 'Escape') return fechar();
-  if (L.fase === 'q' && !L.resp && /^[1-4]$/.test(e.key)) { const b = play.querySelectorAll('.opt')[+e.key - 1]; if (b) { L.escolha = +b.dataset.op; desenha(); } }
-  if (e.key === 'Enter') { e.preventDefault(); if (L.fase === 'q' && !L.resp) verificar(); else if (L.fase === 'fim' || L.fase === 'falhou') fechar(); else seguir(); }
+  if (L.fase === 'q' && !L.resp && /^[1-4]$/.test(e.key)) { const b = play.querySelectorAll('.opt[data-op]')[+e.key - 1]; if (b) { L.escolha = +b.dataset.op; desenha(); } }
+  if (e.key === 'Enter') {
+    if (e.target.closest && e.target.closest('button') && e.target.closest('.pfoot')) return; /* o próprio botão responde */
+    e.preventDefault();
+    if (L.fase === 'q' && !L.resp) verificar(); else if (L.fase === 'fim' || L.fase === 'falhou') fechar(); else seguir();
+  }
 });
-window.addEventListener('hashchange', () => { if (L) { L = null; play.hidden = true; document.body.style.overflow = ''; } rota(); });
+window.addEventListener('hashchange', () => { if (L) { L = null; play.hidden = true; document.body.style.overflow = ''; } fecharPainel(); rota(); });
+let tRes;
+window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if (document.querySelector('.trail')) trilhos(); }, 120); });
 
-const start = d => { carregar(d); checaMedalhas(); salvar(); rota(); setInterval(topo, 60000); };
+const start = d => { carregar(d); checaMedalhas(); gravarLocal(); rota(); setInterval(() => { if (!L) topo(); }, 60000); };
 window.claude?.hot?.snapshot?.(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }

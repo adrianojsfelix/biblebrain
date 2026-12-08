@@ -43,7 +43,47 @@
           { t: 'mc', p: 'Qual escola foi fundada por Platão em Atenas?', o: ['Academia', 'Liceu', 'Jardim', 'Pórtico'], c: 0, e: 'O Liceu é de Aristóteles, o Jardim de Epicuro e o Pórtico (Stoa) dos estoicos.' }
         ] }
     ] },
-    { titulo: 'Filosofia helenística', licoes: [], topicos: ['Estoicismo', 'Epicurismo', 'Ceticismo', 'Cinismo'] },
+    { titulo: 'Filosofia helenística', licoes: [
+      { id: 'fil-2-1', titulo: 'Estoicismo',
+        cartoes: [
+          'O estoicismo foi fundado por <b>Zenão de Cítio</b>, por volta de 300 a.C., em Atenas. Ele ensinava no <b>Pórtico Pintado</b> (<i>Stoa Poikile</i>), daí o nome "estoico".',
+          '<b>Epicteto</b> resumiu a ideia central na <b>dicotomia do controle</b>: algumas coisas dependem de nós (nossos juízos, intenções e ações), outras não (a fama, a saúde, o que os outros fazem). Sofremos quando confundimos as duas.',
+          'Para os estoicos, a <b>virtude</b> é o único bem verdadeiro, e viver bem é viver de acordo com a razão. Grandes estoicos romanos: <b>Sêneca</b>, <b>Epicteto</b> (que foi escravizado) e o imperador <b>Marco Aurélio</b>.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Quem fundou o estoicismo?', o: ['Zenão de Cítio', 'Epicuro', 'Pirro de Élis', 'Diógenes de Sinope'], c: 0, e: 'Não confunda com Zenão de Eleia, discípulo de Parmênides e famoso pelos paradoxos.' },
+          { t: 'mc', p: 'De onde vem o nome "estoicismo"?', o: ['Da Stoa, o pórtico onde Zenão ensinava', 'Do nome de um deus grego', 'Da palavra grega para "dor"', 'De uma cidade da Sicília'], c: 0, e: 'Stoa = pórtico, uma galeria com colunas na praça de Atenas.' },
+          { t: 'mc', p: 'Pela dicotomia do controle, o que depende de nós?', o: ['Nossos juízos e ações', 'A opinião dos outros', 'O clima', 'A nossa reputação'], c: 0, e: 'Para Epicteto, não são as coisas que nos perturbam, mas os juízos que fazemos sobre elas.' },
+          { t: 'vf', p: 'Marco Aurélio foi imperador romano e filósofo estoico.', c: true, e: 'Suas anotações pessoais ficaram conhecidas como Meditações.' },
+          { t: 'pares', p: 'Associe cada estoico à sua marca', pares: [['Sêneca', 'Cartas a Lucílio'], ['Epicteto', 'Manual (Encheirídion)'], ['Marco Aurélio', 'Meditações'], ['Zenão', 'Fundador da escola']], e: 'O Manual de Epicteto foi registrado por seu aluno Arriano.' }
+        ] },
+      { id: 'fil-2-2', titulo: 'Epicurismo',
+        cartoes: [
+          '<b>Epicuro</b> (341–270 a.C.) fundou sua escola no <b>Jardim</b>, em Atenas, que aceitava mulheres e escravizados. Para ele, a felicidade é o <b>prazer</b>, mas não no sentido de excesso.',
+          'O prazer epicurista é a <b>ataraxia</b> (tranquilidade da alma) e a <b>aponia</b> (ausência de dor no corpo). Isso se alcança com desejos simples, prudência e <b>amizade</b>.',
+          'Contra o medo da morte: "<b>a morte não é nada para nós</b>": enquanto existimos, ela não está; quando ela chega, nós não estamos. O poeta romano <b>Lucrécio</b> expôs essas ideias em <i>Da natureza das coisas</i>.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'O que significa "ataraxia"?', o: ['Tranquilidade da alma', 'Prazer físico intenso', 'Coragem na guerra', 'Dúvida sobre tudo'], c: 0, e: 'A = sem; taraxis = perturbação.' },
+          { t: 'mc', p: 'Como se chamava a escola de Epicuro?', o: ['Jardim', 'Academia', 'Liceu', 'Pórtico'], c: 0, e: 'Ficava num jardim nos arredores de Atenas.' },
+          { t: 'vf', p: 'Os epicuristas defendiam banquetes e excessos como caminho da felicidade.', c: false, e: 'Pelo contrário: excessos trazem dor depois. Epicuro preferia pão, água e amigos.' },
+          { t: 'mc', p: 'Para Epicuro, a morte…', o: ['Não é nada para nós', 'É um castigo dos deuses', 'Leva a alma ao Hades para ser julgada', 'Deve ser temida acima de tudo'], c: 0, e: 'Onde há morte não há sensação, logo não há o que sofrer.' },
+          { t: 'pares', p: 'Associe os termos', pares: [['Ataraxia', 'Tranquilidade da alma'], ['Aponia', 'Ausência de dor'], ['Jardim', 'Escola de Epicuro'], ['Lucrécio', 'Poeta romano epicurista']], e: 'Ataraxia e aponia juntas formam o prazer estável que Epicuro buscava.' }
+        ] },
+      { id: 'fil-2-3', titulo: 'Céticos e cínicos',
+        cartoes: [
+          '<b>Pirro de Élis</b> fundou o <b>ceticismo</b>: como para todo argumento existe outro de força igual, o sábio faz a <b>epoché</b>, a <b>suspensão do juízo</b>, e encontra tranquilidade. <b>Sexto Empírico</b> preservou essas ideias.',
+          'Os <b>cínicos</b>, como <b>Antístenes</b> e <b>Diógenes de Sinope</b>, viviam de forma provocativa e simples, desprezando riqueza e convenções sociais. Diógenes morava num grande jarro de barro.',
+          'Conta-se que Alexandre, o Grande, ofereceu a Diógenes o que ele quisesse, e ouviu: "<b>saia da frente do meu sol</b>". "Cínico" vem do grego <i>kyon</i>, <b>cão</b>.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'O que é a epoché dos céticos?', o: ['A suspensão do juízo', 'A busca do prazer', 'A vida em comunidade', 'A obediência à lei'], c: 0, e: 'Se não podemos decidir, suspendemos o juízo, e daí vem a calma.' },
+          { t: 'mc', p: 'Quem é considerado o fundador do ceticismo antigo?', o: ['Pirro de Élis', 'Sexto Empírico', 'Sócrates', 'Antístenes'], c: 0, e: 'Sexto Empírico viveu séculos depois e registrou a doutrina.' },
+          { t: 'mc', p: 'O que Diógenes teria pedido a Alexandre, o Grande?', o: ['Que saísse da frente do seu sol', 'Um palácio em Atenas', 'Um cargo no exército', 'Que o tornasse rei'], c: 0, e: 'A resposta mostra o desprezo cínico por poder e riqueza.' },
+          { t: 'vf', p: 'A palavra "cínico" vem do termo grego para "cão".', c: true, e: 'Os cínicos viviam como cães: ao ar livre, sem vergonha das convenções.' },
+          { t: 'pares', p: 'Associe cada filósofo à sua escola', pares: [['Pirro', 'Ceticismo'], ['Diógenes', 'Cinismo'], ['Epicuro', 'Epicurismo'], ['Zenão de Cítio', 'Estoicismo']], e: 'As quatro grandes escolas do período helenístico.' }
+        ] }
+    ] },
     { titulo: 'Filosofia medieval', licoes: [], topicos: ['Agostinho', 'Tomás de Aquino', 'Fé e razão'] },
     { titulo: 'Racionalismo e empirismo', licoes: [], topicos: ['Descartes', 'Locke e Hume', 'Kant'] },
     { titulo: 'Ética e política modernas', licoes: [], topicos: ['Hobbes, Locke e Rousseau', 'Utilitarismo', 'Nietzsche'] },

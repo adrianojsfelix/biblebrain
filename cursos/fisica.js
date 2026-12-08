@@ -43,7 +43,47 @@
           { t: 'mc', p: 'Qual a unidade de força no SI?', o: ['Newton', 'Joule', 'Watt', 'Pascal'], c: 0, e: 'Joule é energia, watt é potência e pascal é pressão.' }
         ] }
     ] },
-    { titulo: 'Energia e trabalho', licoes: [], topicos: ['Energia cinética e potencial', 'Conservação da energia', 'Potência'] },
+    { titulo: 'Energia e trabalho', licoes: [
+      { id: 'fis-2-1', titulo: 'Energia cinética e potencial',
+        cartoes: [
+          '<b>Energia cinética</b> é a energia do movimento: <b>Ec = m · v² / 2</b>. Como a velocidade está ao quadrado, dobrar a velocidade <b>quadruplica</b> a energia.',
+          '<b>Energia potencial gravitacional</b> é a energia guardada pela altura: <b>Ep = m · g · h</b>.',
+          'A unidade de energia no SI é o <b>joule (J)</b>. Levantar uma maçã de 100 g a 1 m de altura exige cerca de 1 J.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Qual a energia cinética de um carro de 1.000 kg a 10 m/s?', o: ['50.000 J', '10.000 J', '100.000 J', '5.000 J'], c: 0, e: 'Ec = 1000 × 10² / 2 = 50.000 J.' },
+          { t: 'mc', p: 'Um objeto de 2 kg está a 5 m de altura. Com g = 10 m/s², qual sua energia potencial?', o: ['100 J', '10 J', '50 J', '20 J'], c: 0, e: 'Ep = 2 × 10 × 5 = 100 J.' },
+          { t: 'mc', p: 'Se a velocidade de um corpo dobra, sua energia cinética…', o: ['Quadruplica', 'Dobra', 'Fica igual', 'Cai pela metade'], c: 0, e: '(2v)² = 4v². Por isso batidas em alta velocidade são tão mais graves.' },
+          { t: 'vf', p: 'A unidade de energia no SI é o joule.', c: true, e: 'Homenagem a James Prescott Joule.' },
+          { t: 'pares', p: 'Associe cada grandeza', pares: [['Energia cinética', 'm·v²/2'], ['Energia potencial', 'm·g·h'], ['Joule', 'Unidade de energia'], ['Watt', 'Unidade de potência']], e: '1 watt é 1 joule por segundo.' }
+        ] },
+      { id: 'fis-2-2', titulo: 'Conservação da energia',
+        cartoes: [
+          'A energia <b>não se cria nem se destrói</b>: ela se <b>transforma</b>. Essa é uma das leis mais sólidas da física.',
+          'Sem atrito, a <b>energia mecânica</b> (Ec + Ep) se conserva. Numa queda, a energia potencial vira cinética. Daí sai uma fórmula útil: <b>v = √(2 · g · h)</b>.',
+          'Com atrito, parte da energia vira <b>energia térmica</b> (calor). Ela não sumiu, só mudou de forma.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Uma bola cai de 5 m de altura, sem resistência do ar (g = 10 m/s²). Com que velocidade chega ao chão?', o: ['10 m/s', '50 m/s', '5 m/s', '100 m/s'], c: 0, e: 'v = √(2 × 10 × 5) = √100 = 10 m/s.' },
+          { t: 'mc', p: 'Numa montanha-russa sem atrito, onde a energia cinética é máxima?', o: ['No ponto mais baixo', 'No ponto mais alto', 'É igual em todos os pontos', 'Só na largada'], c: 0, e: 'Onde a altura é mínima, quase toda a energia está em movimento.' },
+          { t: 'vf', p: 'O atrito destrói parte da energia.', c: false, e: 'Ele transforma energia mecânica em térmica. O total continua o mesmo.' },
+          { t: 'mc', p: 'Uma usina hidrelétrica transforma principalmente…', o: ['Energia potencial da água em energia elétrica', 'Energia química em elétrica', 'Energia nuclear em elétrica', 'Luz em energia elétrica'], c: 0, e: 'A água desce, gira as turbinas e o gerador produz eletricidade.' },
+          { t: 'pares', p: 'Associe cada aparelho à transformação', pares: [['Hidrelétrica', 'Potencial → elétrica'], ['Painel solar', 'Luz → elétrica'], ['Motor a combustão', 'Química → movimento'], ['Lâmpada', 'Elétrica → luz e calor']], e: 'Em todas, parte da energia acaba como calor.' }
+        ] },
+      { id: 'fis-2-3', titulo: 'Trabalho e potência',
+        cartoes: [
+          'Em física, <b>trabalho</b> é energia transferida por uma força ao longo de um deslocamento: <b>W = F · d</b> (força na direção do movimento). Unidade: joule.',
+          'Se não há deslocamento, não há trabalho mecânico: segurar uma mala parada cansa, mas o trabalho sobre a mala é zero.',
+          '<b>Potência</b> é a rapidez com que se transfere energia: <b>P = W / Δt</b>, em <b>watts (W)</b>. A conta de luz usa o <b>quilowatt-hora</b>: 1 kWh = 3,6 milhões de J.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Uma força de 10 N empurra uma caixa por 3 m. Qual o trabalho?', o: ['30 J', '13 J', '3,3 J', '300 J'], c: 0, e: 'W = 10 × 3 = 30 J.' },
+          { t: 'mc', p: 'Um motor realiza 600 J de trabalho em 2 minutos. Qual sua potência?', o: ['5 W', '300 W', '1.200 W', '50 W'], c: 0, e: '2 min = 120 s; 600 ÷ 120 = 5 W.' },
+          { t: 'vf', p: 'Segurar uma mala parada não realiza trabalho mecânico sobre ela.', c: true, e: 'Sem deslocamento, d = 0 e W = 0. O cansaço vem do trabalho dos músculos por dentro.' },
+          { t: 'mc', p: 'Uma lâmpada de 100 W fica acesa por 10 horas. Quanto consome?', o: ['1 kWh', '10 kWh', '100 kWh', '0,1 kWh'], c: 0, e: '100 W × 10 h = 1.000 Wh = 1 kWh.' },
+          { t: 'pares', p: 'Associe os conceitos', pares: [['Trabalho', 'F · d'], ['Potência', 'Energia ÷ tempo'], ['kWh', 'Unidade da conta de luz'], ['Newton', 'Unidade de força']], e: 'Um aparelho de 1.000 W ligado por 1 hora gasta 1 kWh.' }
+        ] }
+    ] },
     { titulo: 'Gravitação', licoes: [], topicos: ['Leis de Kepler', 'Gravitação universal', 'Órbitas e satélites'] },
     { titulo: 'Ondas e som', licoes: [], topicos: ['Frequência e comprimento de onda', 'Som', 'Luz e cores'] },
     { titulo: 'Calor e termodinâmica', licoes: [], topicos: ['Temperatura e calor', 'Dilatação', 'Leis da termodinâmica'] },

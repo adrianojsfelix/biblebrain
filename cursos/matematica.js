@@ -43,7 +43,47 @@
           { t: 'vf', p: '1/4 é o mesmo que 25%.', c: true, e: '1/4 = 25/100 = 25%.' }
         ] }
     ] },
-    { titulo: 'Álgebra e equações', licoes: [], topicos: ['Expressões algébricas', 'Equações do 1º grau', 'Equações do 2º grau'] },
+    { titulo: 'Álgebra e equações', licoes: [
+      { id: 'mat-2-1', titulo: 'Expressões algébricas',
+        cartoes: [
+          'Na álgebra, letras como <b>x</b> representam números que podem variar. Uma <b>expressão algébrica</b> mistura números, letras e operações: 2x + 1.',
+          'Só se somam <b>termos semelhantes</b> (mesma parte literal): 3x + 2x = <b>5x</b>, mas 3x + 2y não se junta. Atenção: x + x = 2x, e x · x = <b>x²</b>.',
+          'A <b>propriedade distributiva</b> multiplica o fator por cada termo do parêntese: 2(x + 3) = <b>2x + 6</b>. O <b>valor numérico</b> se acha trocando a letra pelo número: se x = 4, 2x + 1 = 9.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Quanto é 3x + 2x?', o: ['5x', '6x', '5x²', '6x²'], c: 0, e: 'Some os coeficientes: 3 + 2 = 5.' },
+          { t: 'mc', p: 'Qual o valor de 2x + 1 quando x = 4?', o: ['9', '7', '24', '6'], c: 0, e: '2 × 4 + 1 = 9.' },
+          { t: 'mc', p: 'Quanto é 3(x − 2)?', o: ['3x − 6', '3x − 2', '3x + 6', 'x − 6'], c: 0, e: 'Distributiva: 3 · x − 3 · 2.' },
+          { t: 'vf', p: 'x + x = x².', c: false, e: 'x + x = 2x. O x² vem de x · x.' },
+          { t: 'pares', p: 'Associe cada expressão à sua forma simplificada', pares: [['2x + 3x', '5x'], ['2(x + 1)', '2x + 2'], ['x · x', 'x²'], ['3x − x', '2x']], e: 'Simplificar é escrever a mesma coisa de forma mais curta.' }
+        ] },
+      { id: 'mat-2-2', titulo: 'Equação do 1º grau',
+        cartoes: [
+          'Uma <b>equação</b> é uma igualdade com um valor desconhecido. Resolver é descobrir o valor que a torna verdadeira.',
+          'A regra de ouro: o que você faz de um lado, faz do outro. Use a <b>operação inversa</b> para isolar o x: soma vira subtração, multiplicação vira divisão.',
+          'Exemplo: 2x + 3 = 11 → subtraia 3 dos dois lados: 2x = 8 → divida por 2: <b>x = 4</b>. Confira: 2 · 4 + 3 = 11.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Resolva: 2x + 3 = 11', o: ['x = 4', 'x = 7', 'x = 5,5', 'x = 8'], c: 0, e: '2x = 8, logo x = 4.' },
+          { t: 'mc', p: 'Resolva: x / 3 = 5', o: ['x = 15', 'x = 8', 'x = 5/3', 'x = 2'], c: 0, e: 'Multiplique os dois lados por 3.' },
+          { t: 'mc', p: 'Resolva: 5x − 2 = 3x + 6', o: ['x = 4', 'x = 2', 'x = 1', 'x = 8'], c: 0, e: '5x − 3x = 6 + 2, então 2x = 8 e x = 4.' },
+          { t: 'vf', p: 'Em x + 7 = 10, a solução é x = 17.', c: false, e: 'x = 10 − 7 = 3. Somar 7 era o caminho errado.' },
+          { t: 'mc', p: 'Um número somado ao seu dobro dá 27. Que número é esse?', o: ['9', '13,5', '27', '6'], c: 0, e: 'x + 2x = 27 → 3x = 27 → x = 9.' }
+        ] },
+      { id: 'mat-2-3', titulo: 'Equação do 2º grau',
+        cartoes: [
+          'A forma geral é <b>ax² + bx + c = 0</b>, com a ≠ 0. Ela pode ter até duas soluções, as <b>raízes</b>.',
+          'Primeiro calcule o <b>discriminante</b>: <b>Δ = b² − 4ac</b>. Se Δ > 0, há duas raízes reais diferentes; se Δ = 0, uma só; se Δ < 0, nenhuma raiz real.',
+          'As raízes saem da <b>fórmula de Bhaskara</b>: x = (−b ± √Δ) / 2a. Atalho: a <b>soma</b> das raízes é −b/a e o <b>produto</b> é c/a.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Quais são as raízes de x² − 5x + 6 = 0?', o: ['2 e 3', '−2 e −3', '1 e 6', '5 e 6'], c: 0, e: 'Soma 5 e produto 6: são 2 e 3.' },
+          { t: 'mc', p: 'Qual o discriminante (Δ) de x² + 2x + 1 = 0?', o: ['0', '4', '8', '−4'], c: 0, e: 'Δ = 2² − 4 · 1 · 1 = 0. A única raiz é x = −1.' },
+          { t: 'mc', p: 'Quais as soluções de x² = 49?', o: ['7 e −7', 'Apenas 7', '24,5', '49 e −49'], c: 0, e: 'Tanto 7² quanto (−7)² dão 49.' },
+          { t: 'vf', p: 'Se Δ < 0, a equação não tem raízes reais.', c: true, e: 'Não existe raiz quadrada real de número negativo.' },
+          { t: 'pares', p: 'Associe cada caso ao seu significado', pares: [['Δ > 0', 'Duas raízes reais diferentes'], ['Δ = 0', 'Uma raiz real'], ['Δ < 0', 'Nenhuma raiz real'], ['−b/a', 'Soma das raízes']], e: 'O produto das raízes é c/a.' }
+        ] }
+    ] },
     { titulo: 'Geometria plana', licoes: [], topicos: ['Ângulos e triângulos', 'Teorema de Pitágoras', 'Áreas e perímetros'] },
     { titulo: 'Funções', licoes: [], topicos: ['O que é uma função', 'Função afim', 'Função quadrática e exponencial'] },
     { titulo: 'Trigonometria', licoes: [], topicos: ['Seno, cosseno e tangente', 'Círculo trigonométrico'] },

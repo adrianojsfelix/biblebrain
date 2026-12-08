@@ -43,7 +43,47 @@
           { t: 'mc', p: 'Qual gás é o mais abundante na atmosfera da Terra?', o: ['Nitrogênio', 'Oxigênio', 'Gás carbônico', 'Argônio'], c: 0, e: 'Cerca de 78% do ar é nitrogênio (N₂) e 21% é oxigênio.' }
         ] }
     ] },
-    { titulo: 'Ligações químicas', licoes: [], topicos: ['Ligação iônica', 'Ligação covalente', 'Ligação metálica'] },
+    { titulo: 'Ligações químicas', licoes: [
+      { id: 'qui-2-1', titulo: 'Octeto e ligação iônica',
+        cartoes: [
+          'Pela <b>regra do octeto</b>, muitos átomos ficam estáveis com <b>8 elétrons na última camada</b>, como os gases nobres. Para isso, eles perdem, ganham ou compartilham elétrons.',
+          'Na <b>ligação iônica</b>, um <b>metal doa</b> elétrons e um <b>ametal recebe</b>. Formam-se íons: o <b>cátion</b> (positivo) e o <b>ânion</b> (negativo), que se atraem.',
+          'O sal de cozinha é <b>NaCl</b>: o sódio perde 1 elétron (Na⁺) e o cloro ganha 1 (Cl⁻). Compostos iônicos derretem a altas temperaturas e só conduzem eletricidade <b>fundidos ou dissolvidos</b> em água.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'O que diz a regra do octeto?', o: ['Átomos ficam estáveis com 8 elétrons na última camada', 'Todo átomo tem 8 prótons', 'Moléculas têm sempre 8 átomos', 'Há 8 grupos na tabela periódica'], c: 0, e: 'O hidrogênio é exceção: fica estável com 2.' },
+          { t: 'mc', p: 'Que tipo de ligação existe no NaCl?', o: ['Iônica', 'Covalente', 'Metálica', 'De hidrogênio'], c: 0, e: 'Metal (Na) com ametal (Cl), com transferência de elétron.' },
+          { t: 'mc', p: 'Ao perder 1 elétron, o sódio vira…', o: ['Na⁺, um cátion', 'Na⁻, um ânion', 'Um átomo neutro', 'Um gás nobre'], c: 0, e: 'Perde carga negativa, fica positivo.' },
+          { t: 'vf', p: 'O sal de cozinha sólido conduz bem a eletricidade.', c: false, e: 'No sólido os íons estão presos. Dissolvido em água, conduz.' },
+          { t: 'pares', p: 'Associe os termos', pares: [['Cátion', 'Íon positivo'], ['Ânion', 'Íon negativo'], ['Sódio', 'Tende a perder elétron'], ['Cloro', 'Tende a ganhar elétron']], e: 'Metais tendem a perder elétrons; ametais, a ganhar.' }
+        ] },
+      { id: 'qui-2-2', titulo: 'Ligação covalente',
+        cartoes: [
+          'Na <b>ligação covalente</b>, os átomos <b>compartilham pares de elétrons</b>. Ela ocorre entre <b>ametais</b> e o hidrogênio, formando <b>moléculas</b>.',
+          'Pode ser <b>simples</b> (1 par, como no H₂), <b>dupla</b> (2 pares, como no O₂) ou <b>tripla</b> (3 pares, como no N₂).',
+          'A <b>água (H₂O)</b> tem duas ligações covalentes entre o oxigênio e cada hidrogênio. O <b>CO₂</b> tem duas ligações duplas.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Que ligação une os átomos na molécula de água?', o: ['Covalente', 'Iônica', 'Metálica', 'Nenhuma'], c: 0, e: 'O e H são ametais e compartilham elétrons.' },
+          { t: 'mc', p: 'A molécula de N₂ tem que tipo de ligação?', o: ['Tripla', 'Simples', 'Dupla', 'Iônica'], c: 0, e: 'É uma das ligações mais fortes; por isso o N₂ do ar quase não reage.' },
+          { t: 'mc', p: 'A ligação covalente ocorre geralmente entre…', o: ['Ametais', 'Metais', 'Gases nobres', 'Metal e ametal'], c: 0, e: 'Metal com ametal costuma dar ligação iônica.' },
+          { t: 'vf', p: 'Na ligação covalente, elétrons são transferidos de um átomo para outro.', c: false, e: 'Transferir é na iônica. Na covalente, eles são compartilhados.' },
+          { t: 'pares', p: 'Associe cada substância à sua ligação', pares: [['H₂', 'Covalente simples'], ['O₂', 'Covalente dupla'], ['N₂', 'Covalente tripla'], ['NaCl', 'Iônica']], e: 'O número de pares compartilhados define o tipo.' }
+        ] },
+      { id: 'qui-2-3', titulo: 'Metais e polaridade',
+        cartoes: [
+          'Na <b>ligação metálica</b>, os átomos ficam num "<b>mar de elétrons</b>" livres. Por isso os metais <b>conduzem</b> eletricidade e calor e são <b>maleáveis</b>.',
+          'Quando um átomo atrai mais os elétrons da ligação (é mais <b>eletronegativo</b>), a molécula pode ficar <b>polar</b>, com um lado mais negativo. O elemento mais eletronegativo é o <b>flúor</b>.',
+          'A <b>água é polar</b>; o <b>óleo é apolar</b>. Vale a regra "<b>semelhante dissolve semelhante</b>": polar se mistura com polar, apolar com apolar.'
+        ],
+        questoes: [
+          { t: 'mc', p: 'Por que os metais conduzem eletricidade?', o: ['Têm elétrons livres', 'Têm muitos nêutrons', 'São sempre líquidos', 'Não têm elétrons'], c: 0, e: 'Os elétrons do "mar" se movem com facilidade.' },
+          { t: 'mc', p: 'A molécula de água é…', o: ['Polar', 'Apolar', 'Iônica', 'Metálica'], c: 0, e: 'O oxigênio puxa os elétrons e a forma angular não cancela esse efeito.' },
+          { t: 'mc', p: 'Por que o óleo não se mistura com a água?', o: ['O óleo é apolar e a água é polar', 'O óleo é mais pesado', 'A água é apolar', 'Os dois são iônicos'], c: 0, e: 'O óleo flutua porque é menos denso, mas não se mistura por causa da polaridade.' },
+          { t: 'vf', p: 'O flúor é o elemento mais eletronegativo da tabela.', c: true, e: 'Na escala de Pauling, vale cerca de 4,0.' },
+          { t: 'pares', p: 'Associe cada substância', pares: [['Cobre', 'Ligação metálica'], ['Água', 'Molécula polar'], ['Óleo', 'Substância apolar'], ['Sal de cozinha', 'Composto iônico']], e: 'Fios elétricos são de cobre justamente pela boa condução.' }
+        ] }
+    ] },
     { titulo: 'Reações químicas', licoes: [], topicos: ['Equações e balanceamento', 'Tipos de reação', 'Lei de Lavoisier'] },
     { titulo: 'Ácidos, bases e sais', licoes: [], topicos: ['Escala de pH', 'Neutralização', 'Indicadores'] },
     { titulo: 'Estequiometria', licoes: [], topicos: ['Mol e massa molar', 'Cálculos de reação'] },
