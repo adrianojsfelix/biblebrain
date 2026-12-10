@@ -358,6 +358,27 @@ body.tem-voz .so-voz{display:grid!important}
 .carta.feita .frente{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg));color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.carta>span{transition:none}.combo,.levelup{animation:none}}
 @media(max-width:600px){.tiles.t4{grid-template-columns:repeat(2,minmax(0,1fr))}.mem{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.carta{aspect-ratio:1}.carta>span{font-size:13px}.jogos{grid-template-columns:minmax(0,1fr)}.opts.chips .opt{flex-basis:100%}}
+/* abas da estante e a aba Livros */
+.abas{display:flex;gap:6px;margin-top:18px;padding:5px;background:var(--soft);border-radius:16px;width:max-content;max-width:100%}
+.abas button{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--mut);font-weight:900;font-size:15px;padding:9px 16px;border-radius:12px;min-height:44px}
+.abas button svg{width:20px;height:20px}
+.abas button small{font-size:12px;background:var(--line);color:var(--ink);border-radius:99px;padding:1px 7px}
+.abas button.on{background:var(--bg);color:var(--ink);box-shadow:0 2px 0 var(--line)}
+.capas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px;margin:22px 0}
+.capa{display:flex;gap:16px;border:2px solid var(--line);border-radius:18px;padding:16px;align-items:stretch}
+.capa-livro{flex:0 0 132px;min-height:190px;border:0;border-radius:4px 12px 12px 4px;background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 10px 22px;position:relative;text-align:center;box-shadow:inset 8px 0 0 rgba(0,0,0,.18),inset 11px 0 0 rgba(255,255,255,.18),0 6px 0 -1px color-mix(in srgb,var(--c) 55%,#000);transition:transform .2s}
+.capa-livro:hover{transform:translateY(-4px) rotate(-1deg)}
+.capa-livro b{font-size:17px;line-height:1.15}
+.capa-livro small{font-size:12px;opacity:.85;font-weight:700}
+.capa-ico svg{width:34px;height:34px}
+.capa-fill{position:absolute;left:16px;right:10px;bottom:9px;height:6px;border-radius:9px;background:rgba(255,255,255,.28);overflow:hidden}
+.capa-fill i{display:block;height:100%;background:#fff}
+.capa-info{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.capa-info p{margin:0 0 8px}
+.capa-info .row{margin-top:auto}
+.band .autor{display:block;font-weight:800;opacity:.85;font-size:14px;letter-spacing:.02em}
+@media(max-width:520px){.capa{flex-direction:column}.capa-livro{flex-basis:auto;min-height:150px}}
+@media (prefers-reduced-motion:reduce){.capa-livro{transition:none}}
 </style>
 </head>
 <body>
@@ -394,6 +415,10 @@ body.tem-voz .so-voz{display:grid!important}
 <script src="aulas/astronomia-5.js"></script>
 <script src="aulas/historia-2.js"></script>
 <script src="aulas/historia-5.js"></script>
+<script src="livros/mises.js"></script>
+<script src="livros/mises-aulas.js"></script>
+<script src="livros/suntzu.js"></script>
+<script src="livros/suntzu-aulas.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

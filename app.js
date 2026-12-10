@@ -3,6 +3,8 @@
    Recursos opcionais (quando abertos no Claude): sincronização (db), tutor com IA (sample) e leitura em voz alta (tts). */
 {
 const CURSOS = window.CURSOS || [];
+/* matérias ficam na estante; livros (tipo: 'livro', em livros/*.js) têm a aba própria */
+const MATERIAS = CURSOS.filter(c => c.tipo !== 'livro'), LIVROS = CURSOS.filter(c => c.tipo === 'livro');
 const AULAS = window.AULAS || {}; // aulas ilustradas: aulas/<matéria>.js
 const FIG = window.FIG || {};     // ilustrações em SVG, por nome
 const QEX = window.QEXTRA || {}, CHK = window.CHECAGENS || {}; // exercícios interativos e testes rápidos: cursos/interativas.js
@@ -34,6 +36,8 @@ const I = {
   pi: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 10c2-3 4-3 7-3h15M12 7c0 9-2 15-5 19M21 7c-1 8 0 14 3 18 1 1 3 1 4-1"/></svg>',
   frasco: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3h8M13 3v9L5 26a2 2 0 0 0 2 3h18a2 2 0 0 0 2-3l-8-14V3M9 20h14"/></svg>',
   planeta: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="8"/><path d="M8.5 13C3 15 1.5 18 3 20c2 2.5 11 1 18-3s11-9 9-11.5c-1-1.3-3.5-1.3-6.5-.5"/></svg>',
+  moeda: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16" cy="9" rx="11" ry="4.5"/><path d="M5 9v7c0 2.5 5 4.5 11 4.5S27 18.5 27 16V9M5 16v7c0 2.5 5 4.5 11 4.5S27 25.5 27 23v-7"/></svg>',
+  bandeira: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 29V3M7 5c6-3 10 3 18 0v13c-8 3-12-3-18 0"/><path d="M14 9.5l3 3-3 3M20 8.5v7" opacity=".7"/></svg>',
   pergaminho: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h17a3 3 0 0 1 0 6h-3v15a3 3 0 0 1-3 3H6a3 3 0 0 1 0-6h3V8a3 3 0 0 0-3-3zM13 13h6M13 18h6M9 23h10a3 3 0 0 1-3 6"/></svg>',
   chama: '<svg viewBox="0 0 24 24"><path fill="#ff6a1a" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9z"/><path fill="#ffc24a" d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1.5 1-2.5 3-5z"/></svg>',
   chamaOff: '<svg viewBox="0 0 24 24"><path fill="currentColor" opacity=".3" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9z"/></svg>',
@@ -172,10 +176,11 @@ const MEDALHAS = [
   { id: 'xp100', nome: 'Centena', desc: 'Junte 100 XP', cor: '#1d6fe0', ok: () => S.xp >= 100 },
   { id: 'xp500', nome: 'Erudito', desc: 'Junte 500 XP', cor: '#7b4bd6', ok: () => S.xp >= 500 },
   { id: 'xp2000', nome: 'Sábio', desc: 'Junte 2.000 XP', cor: '#2b3480', ok: () => S.xp >= 2000 },
-  { id: 'curioso', nome: 'Curioso', desc: 'Estude 3 matérias', cor: '#0a9a9a', ok: () => CURSOS.filter(c => licoesDe(c).some(x => feita(x.l))).length >= 3 },
+  { id: 'curioso', nome: 'Curioso', desc: 'Estude 3 matérias', cor: '#0a9a9a', ok: () => MATERIAS.filter(c => licoesDe(c).some(x => feita(x.l))).length >= 3 },
   { id: 'unidade', nome: 'Capítulo fechado', desc: 'Termine uma unidade', cor: '#b87708', ok: () => CURSOS.some(c => c.unidades.some(u => u.licoes.length && u.licoes.every(feita))) },
   { id: 'treino', nome: 'Volta por cima', desc: 'Faça um treino de erros', cor: '#e0452b', ok: () => (S.treinos || 0) >= 1 },
-  { id: 'polimata', nome: 'Polímata', desc: 'Estude as 7 matérias', cor: '#5b6385', ok: () => CURSOS.every(c => licoesDe(c).some(x => feita(x.l))) },
+  { id: 'polimata', nome: 'Polímata', desc: 'Estude as 7 matérias', cor: '#5b6385', ok: () => MATERIAS.every(c => licoesDe(c).some(x => feita(x.l))) },
+  { id: 'leitor', nome: 'Leitor', desc: 'Conclua todas as lições de um livro', cor: '#8a5a2b', ok: () => LIVROS.some(c => licoesDe(c).every(x => feita(x.l))) },
   { id: 'estrelas', nome: 'Constelação', desc: 'Junte 30 estrelas', cor: '#ffb400', ok: () => Object.values(S.licoes).reduce((s, x) => s + x.estrelas, 0) >= 30 },
   { id: 'coroa', nome: 'Coroado', desc: 'Passe numa prova de unidade', cor: '#d08a00', ok: () => Object.keys(S.provas || {}).length >= 1 },
   { id: 'memoria', nome: 'Memória longa', desc: 'Leve uma lição à revisão de 16 dias', cor: '#0f7c8c', ok: () => Object.values(S.licoes).some(x => (x.cx || 0) >= 3) },
@@ -296,9 +301,33 @@ const revisaoPainel = () => {
     <p class="mut">${lista.length ? `${lista.length} ${lista.length === 1 ? 'lição chegou' : 'lições chegaram'} na hora de revisar. Rever no momento certo é o que fixa a memória: cada revisão sem erro empurra a próxima para mais longe.` : `Tudo em dia. ${prox ? 'Próxima revisão: ' + fmt(prox).replace(/\.?$/, '.') : ''}`}</p></div></div>
     ${mostra.length ? `<ul class="rev-lista">${mostra.map(x => `<li style="--c:${x.c.cor}"><i></i><div><b>${esc(x.l.titulo)}</b><small class="mut">${esc(x.c.nome)}</small></div><button class="btn ghost" data-licao="${x.c.id}|${x.l.id}">Revisar</button></li>`).join('')}</ul>${lista.length > mostra.length ? `<p class="mut small">E mais ${lista.length - mostra.length}. Elas aparecem aqui conforme você revisa.</p>` : ''}` : ''}</div>`;
 };
+/* abas da estante: matérias e livros */
+const abas = qual => `<nav class="abas" aria-label="Estante"><button data-go="inicio" class="${qual === 'materias' ? 'on' : ''}" ${qual === 'materias' ? 'aria-current="page"' : ''}>${I.coluna}Matérias <small>${MATERIAS.length}</small></button><button data-go="livros" class="${qual === 'livros' ? 'on' : ''}" ${qual === 'livros' ? 'aria-current="page"' : ''}>${I.livro}Livros <small>${LIVROS.length}</small></button></nav>`;
+/* a aba Livros: cada livro enviado vira uma área de estudo própria */
+const estanteLivros = () => {
+  const capas = LIVROS.map(c => {
+    const p = progresso(c), t = licoesDe(c), nx = proxima(c), fe = t.filter(x => feita(x.l)).length;
+    return `<article class="capa" style="--c:${c.cor}">
+      <button class="capa-livro" data-go="curso-${c.id}" aria-label="Abrir ${esc(c.nome)}, de ${esc(c.autor || '')}, ${Math.round(p * 100)}% concluído">
+        <span class="capa-ico">${I[c.icone] || I.livro}</span><b>${esc(c.nome)}</b><small>${esc(c.autor || '')}</small>
+        <span class="capa-fill"><i style="width:${p * 100}%"></i></span></button>
+      <div class="capa-info"><p>${esc(c.descricao)}</p>
+        <p class="mut small">${c.unidades.length} partes · ${t.length} lições · ${fe} concluídas${nCoroas(c) ? ` · ${nCoroas(c)} ${nCoroas(c) === 1 ? 'coroa' : 'coroas'}` : ''}</p>
+        <div class="row">${nx ? `<button class="btn" data-licao="${c.id}|${nx.l.id}">${fe ? 'Continuar' : 'Começar'}</button>` : ''}<button class="btn ghost" data-go="curso-${c.id}">Ver trilha</button></div></div></article>`;
+  }).join('');
+  $('#view').innerHTML = `<div class="wrap">
+    <div class="hero"><div><h1>Seus livros</h1><p>Conhecimentos específicos: cada livro vira um curso só dele, com aulas ilustradas, perguntas, provas e jogos, na ordem dos capítulos.</p></div></div>
+    ${abas('livros')}
+    <div class="capas">${capas || '<p class="mut">Nenhum livro ainda.</p>'}</div>
+    <div class="panel treino novo-livro"><div class="ico" style="--c:#8a5a2b">${I.livro}</div><div style="flex:1">
+      <h2>Quer estudar outro livro?</h2>
+      <p class="mut">Mande o PDF do livro ao Claude e peça para criar a área de estudo dele. Ele lê o livro inteiro e monta as aulas, as ilustrações, as perguntas e a prova de cada parte, como estes. O livro novo aparece aqui, ao lado dos outros.</p></div></div>
+    <p class="mut small">As lições dos livros também entram na revisão espaçada, no treino e nos jogos do Arcade.</p>
+  </div>`;
+};
 const inicio = () => {
   const alturas = [240, 214, 252, 226, 244, 206, 232];
-  const livros = CURSOS.map((c, i) => {
+  const livros = MATERIAS.map((c, i) => {
     const p = progresso(c);
     return `<button class="book" style="--c:${c.cor};height:${alturas[i % 7]}px" data-go="curso-${c.id}" aria-label="${esc(c.nome)}, ${Math.round(p * 100)}% concluído">
       <span class="fill" style="height:${p * 100}%"></span><span class="bands"></span>
@@ -314,6 +343,7 @@ const inicio = () => {
   $('#view').innerHTML = `<div class="wrap">
     <div class="hero"><div><h1>Sua biblioteca</h1><p>Escolha um livro da estante. Cada matéria é um curso em trilha, com lições de 3 a 5 minutos.</p></div>
       <div class="lvlbox"><b>Nível ${n}</b><div class="mini"><i style="width:${pctNivel}%"></i></div><small>${xpNivel(n + 1) - S.xp} XP para o nível ${n + 1}</small></div></div>
+    ${abas('materias')}
     <div class="shelf">${livros}</div>
     <div class="grid2">
       <div class="panel next" style="--c:${alvo.cor}"><div class="ico">${I[alvo.icone] || I.livro}</div>
@@ -364,8 +394,8 @@ const curso = c => {
   }).join('');
   const temFeita = t.some(x => feita(x.l));
   $('#view').innerHTML = `<div class="band" style="--c:${c.cor}"><div class="wrap">
-      <button class="back" data-go="inicio">← Estante</button>
-      <div class="band-row"><div><h1>${esc(c.nome)}</h1><p>${esc(c.descricao)}</p></div>
+      ${c.tipo === 'livro' ? '<button class="back" data-go="livros">← Livros</button>' : '<button class="back" data-go="inicio">← Estante</button>'}
+      <div class="band-row"><div>${c.autor ? `<small class="autor">${esc(c.autor)}</small>` : ''}<h1>${esc(c.nome)}</h1><p>${esc(c.descricao)}</p></div>
       <div class="band-ico">${I[c.icone] || I.livro}</div></div>
       <div class="bar"><i style="width:${p * 100}%"></i></div>
       <p style="font-size:14px">${t.filter(x => feita(x.l)).length} de ${t.length} lições disponíveis concluídas</p>
@@ -812,7 +842,7 @@ const rota = () => {
   topo();
   const h = location.hash.slice(1);
   const c = h.startsWith('curso-') && CURSOS.find(x => 'curso-' + x.id === h);
-  if (c) curso(c); else inicio();
+  if (c) curso(c); else if (h === 'livros') estanteLivros(); else inicio();
 };
 const ir = alvo => { if (location.hash.slice(1) === alvo) rota(); else location.hash = alvo; window.scrollTo(0, 0); };
 let confirmaZerar = false;

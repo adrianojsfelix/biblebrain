@@ -4,6 +4,8 @@ Uma biblioteca pessoal de cursos no estilo de um app de idiomas: cada matéria �
 
 **Matérias:** Filosofia, Biologia, Física, Matemática, Química, Astronomia e História: 44 unidades, 132 lições e 660 questões, do básico ao século XX (física e história têm 7 unidades; as outras, 6).
 
+**Livros:** uma aba própria para conhecimentos específicos, em que cada livro vira um curso só dele. Já estão lá *As Seis Lições*, de Ludwig von Mises (6 partes, 13 lições), e *A Arte da Guerra*, de Sun Tzu (5 partes, 16 lições), com aulas ilustradas, perguntas, provas e jogos.
+
 ## Como usar
 
 Abra `index.html` no navegador (funciona direto do arquivo, sem instalar nada). O progresso fica salvo no navegador.
@@ -23,7 +25,7 @@ Abra `index.html` no navegador (funciona direto do arquivo, sem instalar nada). 
 | Combo | Acertos seguidos numa sessão. A partir de 3 aparece o selo "N seguidas!"; o maior combo rende +5 XP (3 ou mais) ou +10 XP (5 ou mais) |
 | Missões do dia | 3 missões sorteadas pela data (ex.: 2 lições, lição sem erro, 5 seguidas, 60 XP, uma partida no Arcade). Cada uma vale 15 XP; as três abrem o baú: +30 XP e +1 coração |
 | Arcade | **Relâmpago**: 60 s para acertar o máximo de perguntas das lições estudadas; errar tira 2 s e manda a pergunta ao caderno de erros (até 60 XP). **Memória**: 6 pares de conceitos virados; 3 estrelas em até 9 jogadas (20 a 30 XP). Recordes ficam salvos |
-| Conquistas | 18 medalhas (primeira lição, lição perfeita, 3 e 7 dias, 100/500/2.000 XP, 3 matérias, unidade completa, treino, todas as matérias, 30 estrelas, primeira coroa, revisão de 16 dias, matéria toda coroada, 15 pontos no Relâmpago, Memória em até 8 jogadas, baú das missões) |
+| Conquistas | 19 medalhas (primeira lição, lição perfeita, 3 e 7 dias, 100/500/2.000 XP, 3 matérias, unidade completa, treino, todas as matérias, 30 estrelas, primeira coroa, revisão de 16 dias, matéria toda coroada, 15 pontos no Relâmpago, Memória em até 8 jogadas, baú das missões, livro inteiro concluído) |
 | Caderno de erros | Toda pergunta errada é guardada; o **Treino de revisão** a traz de volta até você acertar (não gasta corações e devolve 1) |
 | Calendário | Grade das últimas 12 semanas com o XP de cada dia |
 
@@ -50,6 +52,23 @@ Hoje **todas as 132 lições** das 7 matérias têm aula completa, com **276 ilu
 
 Cada unidade tem um **Guia** no cabeçalho da trilha, com as aulas da unidade inteiras para reler. Na página do curso, a barra de unidades no topo leva direto a cada uma e mostra as coroas.
 
+## A aba Livros
+
+Na tela inicial, as abas **Matérias** e **Livros** separam as duas estantes. Cada livro aparece como uma capa, com autor, progresso e o botão para continuar. Por dentro, funciona igual a uma matéria: trilha por capítulos, aula ilustrada antes das perguntas, teste rápido, prova que coroa cada parte, revisão espaçada, treino e Arcade.
+
+| Livro | Partes | Lições | Ilustrações |
+|---|---|---|---|
+| As Seis Lições (Mises) | 6, uma por palestra | 13 | 24 |
+| A Arte da Guerra (Sun Tzu) | 5, cobrindo os 13 capítulos e a história de Sun Pin | 16 | 26 |
+
+**Para estudar outro livro:** mande o PDF ao Claude e peça a área de estudo dele. Um livro novo é só mais um par de arquivos em `livros/`: o curso, com `tipo: 'livro'` e `autor`, e as aulas, carregados no `index.html` antes do `app.js`.
+
+```js
+(window.CURSOS = window.CURSOS || []).push({
+  id: 'mises', tipo: 'livro', nome: 'As Seis Lições', autor: 'Ludwig von Mises', cor: '#2f7a55', icone: 'moeda',
+  descricao: '…', unidades: [ /* uma unidade por parte ou capítulo */ ] });
+```
+
 ## Estrutura
 
 ```
@@ -60,6 +79,8 @@ cursos/interativas.js exercícios extras (ordem, lacuna, pares) e testes rápido
 aulas/<matéria>.js  aulas ilustradas da unidade 1 e seus desenhos
 aulas/<matéria>-2.js unidades 2 a 4, com desenhos, testes rápidos e extras
 aulas/<matéria>-5.js unidades 5 a 6 (ou 7), idem
+livros/<livro>.js    um curso por livro (tipo: 'livro'), na aba Livros
+livros/<livro>-aulas.js aulas ilustradas, testes rápidos e extras do livro
 ```
 
 Cada curso tem unidades; cada unidade tem lições; cada lição tem **cartões** (explicação) e **questões**:
