@@ -38,6 +38,7 @@ const I = {
   planeta: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="8"/><path d="M8.5 13C3 15 1.5 18 3 20c2 2.5 11 1 18-3s11-9 9-11.5c-1-1.3-3.5-1.3-6.5-.5"/></svg>',
   moeda: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16" cy="9" rx="11" ry="4.5"/><path d="M5 9v7c0 2.5 5 4.5 11 4.5S27 18.5 27 16V9M5 16v7c0 2.5 5 4.5 11 4.5S27 25.5 27 23v-7"/></svg>',
   bandeira: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 29V3M7 5c6-3 10 3 18 0v13c-8 3-12-3-18 0"/><path d="M14 9.5l3 3-3 3M20 8.5v7" opacity=".7"/></svg>',
+  letras: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 26 10.5 6 18 26M6 19h9"/><circle cx="24" cy="21" r="5"/><path d="M29 15v11"/></svg>',
   pergaminho: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h17a3 3 0 0 1 0 6h-3v15a3 3 0 0 1-3 3H6a3 3 0 0 1 0-6h3V8a3 3 0 0 0-3-3zM13 13h6M13 18h6M9 23h10a3 3 0 0 1-3 6"/></svg>',
   chama: '<svg viewBox="0 0 24 24"><path fill="#ff6a1a" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9z"/><path fill="#ffc24a" d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1.5 1-2.5 3-5z"/></svg>',
   chamaOff: '<svg viewBox="0 0 24 24"><path fill="currentColor" opacity=".3" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9z"/></svg>',
@@ -144,10 +145,92 @@ const nErros = () => Object.keys(S.erros).filter(porRef).length;
 /* a aula de uma lição: telas ilustradas, se houver; senão, os cartões simples */
 const telas = l => {
   const t = AULAS[l.id] || (l.cartoes || []).map(txt => ({ txt })), k = CHK[l.id];
-  if (!k || !t.length) return t;
+  const j = jogoDe(l), fim = j && t.length ? [{ h: 'Minijogo', jogo: j }] : [];
+  if (!k || !t.length) return t.concat(fim);
   const i = Math.min(Math.max(0, k.apos), t.length - 1) + 1;
-  return [...t.slice(0, i), { h: 'Teste rápido', check: k }, ...t.slice(i)];
+  return [...t.slice(0, i), { h: 'Teste rápido', check: k }, ...t.slice(i), ...fim];
 };
+/* ---------- minijogos no fim da aula, para fixar antes das perguntas ----------
+   JOGOS[id] (aulas/*.js) define um jogo: 'grupos' (classificar), 'erro' (caçar a palavra errada) ou 'memoria'.
+   Sem definição, a lição ganha uma memória montada com os pares (ou perguntas curtas) dela mesma. */
+const JOGOS = window.JOGOS || {};
+const jogoAuto = l => {
+  const p = l.questoes.find(q => q.t === 'pares' && q.pares.length >= 3 && q.pares.every(x => x[0].length <= 44 && x[1].length <= 52));
+  if (p) return { t: 'memoria', p: 'Vire as cartas e junte cada par', pares: p.pares.slice(0, 4) };
+  const mc = l.questoes.filter(q => q.t === 'mc' && q.p.length <= 72 && q.o[q.c].length <= 40).slice(0, 4);
+  if (mc.length >= 3) return { t: 'memoria', p: 'Junte cada pergunta à sua resposta', pares: mc.map(q => [q.p, q.o[q.c]]) };
+  return null;
+};
+const jogoDe = l => JOGOS[l.id] || jogoAuto(l);
+const MJ_NOME = { grupos: 'Classifique', erro: 'Caça ao erro', memoria: 'Memória' };
+const mjEstado = (j, ci) => {
+  if (L.mj[ci]) return L.mj[ci];
+  const s = { fim: false, ok: 0 };
+  if (j.t === 'grupos') Object.assign(s, { ordem: embaralha(j.itens.map((_, i) => i)), i: 0, res: [], ult: null });
+  if (j.t === 'erro') Object.assign(s, { i: 0, toque: null });
+  if (j.t === 'memoria') Object.assign(s, { cartas: embaralha(j.pares.flatMap((p, k) => [{ k, txt: p[0], lado: 'a' }, { k, txt: p[1], lado: 'b' }])), abertas: [], feitas: [], jogadas: 0, bloq: false });
+  return (L.mj[ci] = s);
+};
+const mjTotal = j => j.t === 'grupos' ? j.itens.length : j.t === 'erro' ? j.frases.length : j.pares.length;
+const mjPalavras = f => f.split(' ');
+const telaJogo = (t, ci, vivo) => {
+  const j = t.jogo, cab = `<h3 class="tela-h">${I.cartas}Minijogo · ${MJ_NOME[j.t]}</h3><p class="chk-p">${esc(j.p)}</p>`;
+  if (!vivo) { // no guia: o gabarito
+    if (j.t === 'grupos') return cab + `<div class="mj-gab">${j.grupos.map((g, k) => `<div><b>${esc(g)}</b><span>${j.itens.filter(x => x[1] === k).map(x => esc(x[0])).join(' · ')}</span></div>`).join('')}</div>`;
+    if (j.t === 'erro') return cab + `<ul class="mj-lista">${j.frases.map(f => `<li>${mjPalavras(f.f).map((w, i) => i === f.e ? `<s>${esc(w)}</s> <b>${esc(f.c)}</b>` : esc(w)).join(' ')}</li>`).join('')}</ul>`;
+    return cab + `<ul class="mj-lista">${j.pares.map(p => `<li>${esc(p[0])} <b>${esc(p[1])}</b></li>`).join('')}</ul>`;
+  }
+  const s = mjEstado(j, ci), n = mjTotal(j);
+  const placar = `<div class="mj-top"><span>${j.t === 'memoria' ? `${s.feitas.length} de ${n} pares · ${s.jogadas} ${s.jogadas === 1 ? 'jogada' : 'jogadas'}` : `${Math.min(s.i + 1, n)} de ${n}`}</span><span class="mj-pts">${I.check}${j.t === 'memoria' ? s.feitas.length : s.ok}</span></div><div class="mini mj-bar"><i style="width:${(j.t === 'memoria' ? s.feitas.length : s.fim ? n : s.i) / n * 100}%"></i></div>`;
+  const fecho = () => { const perf = s.bonus > 0;
+    return `<aside class="nota ${perf ? 'lembre' : 'exemplo'}"><b>${perf ? 'Perfeito! +5 XP' : 'Minijogo concluído'}</b><div>${j.t === 'memoria' ? `${n} pares em ${s.jogadas} jogadas.` : `Você acertou ${s.ok} de ${n}.`} ${perf ? '' : 'Repare nos que escaparam: eles costumam cair nas perguntas.'}</div></aside>`; };
+  if (j.t === 'grupos') {
+    if (s.fim) return cab + placar + `<div class="mj-gab">${j.grupos.map((g, k) => `<div><b>${esc(g)}</b><span>${s.res.filter(r => j.itens[r.i][1] === k).map(r => `<em class="${r.ok ? 'ok' : 'bad'}">${esc(j.itens[r.i][0])}</em>`).join(' ')}</span></div>`).join('')}</div>` + fecho();
+    const it = j.itens[s.ordem[s.i]], u = s.ult;
+    return cab + placar + `<div class="mj-item" aria-live="polite">${esc(it[0])}</div>
+      <div class="mj-grupos g${j.grupos.length}">${j.grupos.map((g, k) => `<button class="opt" data-mj="g${k}">${esc(g)}</button>`).join('')}</div>
+      ${u ? `<p class="mj-fb ${u.ok ? 'ok' : 'bad'}">${u.ok ? 'Certo' : 'Ops'}: “${esc(j.itens[u.i][0])}” é <b>${esc(j.grupos[j.itens[u.i][1]])}</b>${j.itens[u.i][2] ? `. ${esc(j.itens[u.i][2])}` : '.'}</p>` : '<p class="mut small">Toque no grupo certo para cada item. Não vale corações.</p>'}`;
+  }
+  if (j.t === 'erro') {
+    if (s.fim) return cab + placar + `<ul class="mj-lista">${j.frases.map(f => `<li>${mjPalavras(f.f).map((w, i) => i === f.e ? `<s>${esc(w)}</s> <b>${esc(f.c)}</b>` : esc(w)).join(' ')}</li>`).join('')}</ul>` + fecho();
+    const f = j.frases[s.i], r = s.toque;
+    return cab + placar + `<div class="mj-frase">${mjPalavras(f.f).map((w, i) => `<button class="mj-w ${r === null ? '' : i === f.e ? 'good' : i === r ? 'wrong' : ''}" ${r === null ? `data-mj="w${i}"` : 'disabled'}>${esc(w)}</button>`).join('')}</div>
+      ${r === null ? '<p class="mut small">Toque na palavra que está errada.</p>' : `<aside class="nota ${r === f.e ? 'lembre' : 'atencao'}"><b>${r === f.e ? 'Achou!' : 'Era outra'}</b><div>O certo é <b>${esc(f.c)}</b>. ${esc(f.x || '')}</div></aside>
+      <div class="row"><button class="btn" data-mj="n">${s.i + 1 < n ? 'Próxima frase' : 'Ver resultado'}</button></div>`}`;
+  }
+  return cab + placar + `<div class="mem mj-mem">${s.cartas.map((c, i) => { const ab = s.abertas.includes(i), fe = s.feitas.includes(c.k);
+    return `<button class="carta ${ab || fe ? 'vira' : ''} ${fe ? 'feita' : ''} ${c.lado}" style="--cc:var(--c)" ${fe || s.fim ? 'disabled' : `data-mj="c${i}"`} aria-label="${ab || fe ? esc(c.txt) : 'Carta virada'}"><span class="verso">?</span><span class="frente">${esc(c.txt)}</span></button>`; }).join('')}</div>
+    ${s.fim ? fecho() : '<p class="mut small">Vire duas cartas por vez. Até ' + (n + 2) + ' jogadas é perfeito.</p>'}`;
+};
+const mjConclui = (s, perfeito) => {
+  s.fim = true; som('fim');
+  if (perfeito) { s.bonus = 5; ganharXp(5); salvar(); topo(); }
+};
+const mjToca = cod => {
+  const ci = L.ci, t = L.cartoes[ci]; if (!t || !t.jogo) return;
+  const j = t.jogo, s = mjEstado(j, ci), n = mjTotal(j); if (s.fim) return;
+  const tipo = cod[0], v = +cod.slice(1);
+  if (j.t === 'grupos' && tipo === 'g') {
+    const i = s.ordem[s.i], ok = j.itens[i][1] === v;
+    s.res.push({ i, ok }); s.ult = { i, ok }; if (ok) s.ok++; som(ok ? 'ok' : 'erro');
+    s.i++; if (s.i >= n) mjConclui(s, s.ok === n);
+  } else if (j.t === 'erro') {
+    if (tipo === 'w' && s.toque === null) { s.toque = v; const ok = v === j.frases[s.i].e; if (ok) s.ok++; som(ok ? 'ok' : 'erro'); }
+    else if (tipo === 'n' && s.toque !== null) { s.i++; s.toque = null; if (s.i >= n) mjConclui(s, s.ok === n); }
+  } else if (j.t === 'memoria' && tipo === 'c') {
+    const c = s.cartas[v];
+    if (s.bloq || !c || s.feitas.includes(c.k) || s.abertas.includes(v)) return;
+    s.abertas.push(v);
+    if (s.abertas.length === 2) {
+      s.jogadas++;
+      const [x, y] = s.abertas.map(k => s.cartas[k]);
+      if (x.k === y.k) { s.feitas.push(x.k); s.abertas = []; som('ok'); if (s.feitas.length === n) mjConclui(s, s.jogadas <= n + 2); }
+      else { s.bloq = true; som('erro'); setTimeout(() => { if (L && L.mj[ci] === s) { s.abertas = []; s.bloq = false; if (L.ci === ci) desenha(); } }, 950); }
+    }
+  }
+  desenha();
+};
+const pendente = ci => { const t = L.cartoes[ci]; return !!t && ((t.check && L.chk[ci] === undefined) || (t.jogo && !(L.mj[ci] && L.mj[ci].fim))); };
 const ROTULO = { exemplo: 'Exemplo', curiosidade: 'Curiosidade', atencao: 'Cuidado', lembre: 'Para lembrar', pense: 'Pense nisso' };
 /* teste rápido dentro da aula: estado em L.chk[índice da tela]; no guia aparece já respondido */
 const telaCheck = (t, ci, vivo) => {
@@ -155,8 +238,8 @@ const telaCheck = (t, ci, vivo) => {
   return `<h3 class="tela-h">${I.alvo}Teste rápido</h3><p class="chk-p">${esc(k.p)}</p><div class="chk-o">${k.o.map((o, i) => `<button class="opt ${r === undefined ? '' : i === k.c ? 'good' : i === r ? 'wrong' : ''}" ${vivo && r === undefined ? `data-chk="${i}"` : 'disabled'}>${esc(o)}</button>`).join('')}</div>
     ${r !== undefined ? `<aside class="nota ${r === k.c ? 'lembre' : 'atencao'}"><b>${r === k.c ? 'Isso!' : 'Ainda não'}</b><div>${esc(k.e)}</div></aside>` : '<p class="mut small">Não vale corações: é só para você conferir se entendeu.</p>'}`;
 };
-const tela = (t, ci, vivo) => t.check ? telaCheck(t, ci, vivo) : `${t.h ? `<h3 class="tela-h">${t.h}</h3>` : ''}${t.fig && FIG[t.fig] ? `<figure class="fig">${FIG[t.fig]}${t.leg ? `<figcaption>${t.leg}</figcaption>` : ''}</figure>` : ''}<div class="tela-txt">${t.txt || ''}</div>${t.nota ? `<aside class="nota ${t.nota[0]}"><b>${ROTULO[t.nota[0]] || ''}</b><div>${t.nota[1]}</div></aside>` : ''}`;
-const telaTexto = t => t.check ? `Teste rápido. ${t.check.p} ${t.check.o.join(' ou ')}?` : semTags([t.h, t.txt, t.nota && (ROTULO[t.nota[0]] + '. ' + t.nota[1])].filter(Boolean).join('. '));
+const tela = (t, ci, vivo) => t.check ? telaCheck(t, ci, vivo) : t.jogo ? telaJogo(t, ci, vivo) : `${t.h ? `<h3 class="tela-h">${t.h}</h3>` : ''}${t.fig && FIG[t.fig] ? `<figure class="fig">${FIG[t.fig]}${t.leg ? `<figcaption>${t.leg}</figcaption>` : ''}</figure>` : ''}<div class="tela-txt">${t.txt || ''}</div>${t.nota ? `<aside class="nota ${t.nota[0]}"><b>${ROTULO[t.nota[0]] || ''}</b><div>${t.nota[1]}</div></aside>` : ''}`;
+const telaTexto = t => t.check ? `Teste rápido. ${t.check.p} ${t.check.o.join(' ou ')}?` : t.jogo ? `Minijogo: ${t.jogo.p}.` : semTags([t.h, t.txt, t.nota && (ROTULO[t.nota[0]] + '. ' + t.nota[1])].filter(Boolean).join('. '));
 /* prova da unidade (coroa) */
 const chaveProva = (c, ui) => c.id + '-' + ui;
 const coroada = (c, ui) => !!(S.provas && S.provas[chaveProva(c, ui)]);
@@ -179,7 +262,7 @@ const MEDALHAS = [
   { id: 'curioso', nome: 'Curioso', desc: 'Estude 3 matérias', cor: '#0a9a9a', ok: () => MATERIAS.filter(c => licoesDe(c).some(x => feita(x.l))).length >= 3 },
   { id: 'unidade', nome: 'Capítulo fechado', desc: 'Termine uma unidade', cor: '#b87708', ok: () => CURSOS.some(c => c.unidades.some(u => u.licoes.length && u.licoes.every(feita))) },
   { id: 'treino', nome: 'Volta por cima', desc: 'Faça um treino de erros', cor: '#e0452b', ok: () => (S.treinos || 0) >= 1 },
-  { id: 'polimata', nome: 'Polímata', desc: 'Estude as 7 matérias', cor: '#5b6385', ok: () => MATERIAS.every(c => licoesDe(c).some(x => feita(x.l))) },
+  { id: 'polimata', nome: 'Polímata', desc: 'Estude as ' + MATERIAS.length + ' matérias', cor: '#5b6385', ok: () => MATERIAS.every(c => licoesDe(c).some(x => feita(x.l))) },
   { id: 'leitor', nome: 'Leitor', desc: 'Conclua todas as lições de um livro', cor: '#8a5a2b', ok: () => LIVROS.some(c => licoesDe(c).every(x => feita(x.l))) },
   { id: 'estrelas', nome: 'Constelação', desc: 'Junte 30 estrelas', cor: '#ffb400', ok: () => Object.values(S.licoes).reduce((s, x) => s + x.estrelas, 0) >= 30 },
   { id: 'coroa', nome: 'Coroado', desc: 'Passe numa prova de unidade', cor: '#d08a00', ok: () => Object.keys(S.provas || {}).length >= 1 },
@@ -495,7 +578,7 @@ const play = $('#play');
 const opcoes = q => q.t === 'vf' ? ['Verdadeiro', 'Falso'] : q.o;
 const correta = q => q.t === 'vf' ? (q.c ? 0 : 1) : q.c;
 const sessao = o => {
-  L = Object.assign({ cartoes: [], fase: 'q', ci: 0, erros: 0, acertos: 0, escolha: null, resp: null, ordem: {}, pz: null, ord: null, chk: {}, combo: 0, comboMax: 0 }, o);
+  L = Object.assign({ cartoes: [], fase: 'q', ci: 0, erros: 0, acertos: 0, escolha: null, resp: null, ordem: {}, pz: null, ord: null, chk: {}, mj: {}, combo: 0, comboMax: 0 }, o);
   L.cursoNome = o.c.nome; L.cor = o.c.cor;
   if (L.cartoes.length) L.fase = 'cartao';
   L.fila = o.modo === 'treino' ? L.qs.map((_, i) => i) : embaralha(L.qs.map((_, i) => i));
@@ -576,7 +659,7 @@ const desenha = () => {
   if (L.fase === 'cartao') {
     corpo = `<span class="tag">${esc(L.unidade)} · aula</span><h2 class="q">${esc(L.titulo)}</h2>
       <div class="card aula"><div class="card-num"><span class="pontos">${L.cartoes.map((_, i) => `<i class="${i < L.ci ? 'f' : i === L.ci ? 'a' : ''}"></i>`).join('')}</span>Tela ${L.ci + 1} de ${nCart}</div>${tela(L.cartoes[L.ci], L.ci, true)}<button class="ibtn so-voz card-voz" data-acao="ouvir" aria-label="Ouvir esta tela">${I.falar}</button></div>`;
-    pe = `<div class="pfoot"><div class="in">${L.ci > 0 ? '<button class="btn ghost" data-acao="voltar">Voltar</button>' : '<span></span>'}${L.cartoes[L.ci].check && L.chk[L.ci] === undefined ? '<button class="btn" disabled>Responda para seguir</button>' : `<button class="btn" data-acao="seguir">${L.ci === nCart - 1 ? 'Ir para as perguntas' : 'Continuar'}</button>`}</div></div>`;
+    pe = `<div class="pfoot"><div class="in">${L.ci > 0 ? '<button class="btn ghost" data-acao="voltar">Voltar</button>' : '<span></span>'}${pendente(L.ci) ? `<button class="btn" disabled>${L.cartoes[L.ci].jogo ? 'Termine o minijogo' : 'Responda para seguir'}</button>` : `<button class="btn" data-acao="seguir">${L.ci === nCart - 1 ? 'Ir para as perguntas' : 'Continuar'}</button>`}</div></div>`;
   } else if (L.fase === 'q') {
     const qi = L.fila[0], it = L.qs[qi], q = it.q;
     const tag = { pares: 'Associe os pares', vf: 'Verdadeiro ou falso?', ordem: 'Coloque em ordem', lacuna: 'Complete a frase' }[q.t] || 'Escolha a resposta certa';
@@ -667,7 +750,7 @@ const tocaPar = cod => {
 };
 const seguir = () => {
   if (!L) return;
-  if (L.fase === 'cartao') { if (L.cartoes[L.ci].check && L.chk[L.ci] === undefined) return; L.ci++; if (L.ci >= L.cartoes.length) L.fase = 'q'; return desenha(); }
+  if (L.fase === 'cartao') { if (pendente(L.ci)) return; L.ci++; if (L.ci >= L.cartoes.length) L.fase = 'q'; return desenha(); }
   if (L.fase !== 'q' || !L.resp) return;
   const qi = L.fila.shift();
   if (L.resp === 'erro' && L.qs[qi].q.t !== 'pares' && L.modo !== 'prova') L.fila.push(qi);
@@ -881,6 +964,7 @@ document.addEventListener('click', e => {
   if (b.dataset.par && L) return tocaPar(b.dataset.par);
   if (b.dataset.ord && L) return tocaOrdem(b.dataset.ord);
   if (b.dataset.chk !== undefined && L && L.fase === 'cartao' && L.chk[L.ci] === undefined) { const k = L.cartoes[L.ci].check, i = +b.dataset.chk; L.chk[L.ci] = i; som(i === k.c ? 'ok' : 'erro'); return desenha(); }
+  if (b.dataset.mj !== undefined && L && L.fase === 'cartao') return mjToca(b.dataset.mj);
   if (b.dataset.rever) return reverAula(b.dataset.rever);
   if (b.dataset.rop !== undefined) return relResponde(+b.dataset.rop);
   if (b.dataset.carta !== undefined) return memToca(+b.dataset.carta);

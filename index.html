@@ -189,7 +189,7 @@ body.tem-voz .so-voz{display:grid!important}
 .fig text{font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:13px;fill:var(--ink)}
 .fig text.m{fill:var(--mut);font-weight:700;font-size:12px}
 .fig text.w{fill:#fff}
-.fig text.c{fill:light-dark(var(--c),color-mix(in srgb,var(--c) 45%,#fff))}
+.fig text.c,.fig tspan.c{fill:light-dark(var(--c),color-mix(in srgb,var(--c) 45%,#fff))}
 .fig text.g{font-size:18px;font-weight:900}
 .fig text.h{paint-order:stroke;stroke:var(--soft);stroke-width:5px;stroke-linejoin:round}
 .fig .a{fill:var(--c)}.fig .a2{fill:light-dark(color-mix(in srgb,var(--c) 35%,#fff),color-mix(in srgb,var(--c) 62%,#13141b))}.fig .a3{fill:color-mix(in srgb,var(--c) 14%,var(--bg))}
@@ -379,6 +379,33 @@ body.tem-voz .so-voz{display:grid!important}
 .band .autor{display:block;font-weight:800;opacity:.85;font-size:14px;letter-spacing:.02em}
 @media(max-width:520px){.capa{flex-direction:column}.capa-livro{flex-basis:auto;min-height:150px}}
 @media (prefers-reduced-motion:reduce){.capa-livro{transition:none}}
+/* minijogos no fim da aula */
+.mj-top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);font-weight:800;margin-bottom:6px}
+.mj-pts{display:flex;align-items:center;gap:4px;color:var(--ok)}.mj-pts svg{width:16px;height:16px}
+.mj-bar{margin-bottom:16px}
+.mj-item{font-size:24px;font-weight:900;text-align:center;padding:22px 14px;border:2px dashed color-mix(in srgb,var(--c) 45%,var(--line));border-radius:16px;margin-bottom:14px;background:color-mix(in srgb,var(--c) 6%,var(--bg))}
+.mj-grupos{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mj-grupos.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mj-grupos .opt{justify-content:center;text-align:center;font-size:16px;min-height:52px}
+.mj-fb{margin:14px 0 0;padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.45}
+.mj-fb.ok{background:color-mix(in srgb,var(--ok) 13%,var(--bg))}.mj-fb.bad{background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.mj-gab{display:grid;gap:10px;margin-bottom:6px}
+.mj-gab>div{border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.mj-gab b{display:block;margin-bottom:4px;color:light-dark(var(--c),color-mix(in srgb,var(--c) 45%,#fff))}
+.mj-gab span{font-size:15px;line-height:1.6}
+.mj-gab em{font-style:normal;font-weight:800;padding:1px 8px;border-radius:99px;margin:2px 2px 2px 0;display:inline-block}
+.mj-gab em.ok{background:color-mix(in srgb,var(--ok) 15%,var(--bg))}.mj-gab em.bad{background:color-mix(in srgb,var(--bad) 15%,var(--bg));text-decoration:underline wavy var(--bad)}
+.mj-lista{margin:0 0 6px;padding-left:20px;line-height:1.7;font-size:16px}
+.mj-lista s{color:var(--bad)}.mj-lista b{color:var(--ok)}
+.mj-frase{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.mj-w{border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:18px;font-weight:800;color:var(--ink);min-height:46px}
+.mj-w:hover:not(:disabled){border-color:var(--c)}
+.mj-w.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--bg))}
+.mj-w.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,var(--bg))}
+.mj-mem{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:10px}
+.mj-mem .carta{aspect-ratio:auto;min-height:92px}
+.mj-mem .carta>span{font-size:13px}
+@media(max-width:600px){.mj-mem{grid-template-columns:repeat(2,minmax(0,1fr))}.mj-grupos.g3{grid-template-columns:minmax(0,1fr)}.mj-item{font-size:21px}}
 </style>
 </head>
 <body>
@@ -393,6 +420,7 @@ body.tem-voz .so-voz{display:grid!important}
 <script src="cursos/quimica.js"></script>
 <script src="cursos/astronomia.js"></script>
 <script src="cursos/historia.js"></script>
+<script src="cursos/portugues.js"></script>
 <script src="cursos/interativas.js"></script>
 <script src="aulas/filosofia.js"></script>
 <script src="aulas/biologia.js"></script>
@@ -415,6 +443,7 @@ body.tem-voz .so-voz{display:grid!important}
 <script src="aulas/astronomia-5.js"></script>
 <script src="aulas/historia-2.js"></script>
 <script src="aulas/historia-5.js"></script>
+<script src="aulas/portugues.js"></script>
 <script src="livros/mises.js"></script>
 <script src="livros/mises-aulas.js"></script>
 <script src="livros/suntzu.js"></script>

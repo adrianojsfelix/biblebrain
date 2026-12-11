@@ -2,7 +2,7 @@
 
 Uma biblioteca pessoal de cursos no estilo de um app de idiomas: cada matéria é um livro na estante, e cada livro abre uma trilha de lições curtas.
 
-**Matérias:** Filosofia, Biologia, Física, Matemática, Química, Astronomia e História: 44 unidades, 132 lições e 660 questões, do básico ao século XX (física e história têm 7 unidades; as outras, 6).
+**Matérias:** Filosofia, Biologia, Física, Matemática, Química, Astronomia, História e Português: 50 unidades, 150 lições e 750 questões, do básico ao século XX (física e história têm 7 unidades; as outras, 6). Português vai da fonética e da acentuação à crase, à pontuação, à redação do Enem e à literatura brasileira, do Quinhentismo ao Modernismo.
 
 **Livros:** uma aba própria para conhecimentos específicos, em que cada livro vira um curso só dele. Já estão lá *As Seis Lições*, de Ludwig von Mises (6 partes, 13 lições), e *A Arte da Guerra*, de Sun Tzu (5 partes, 16 lições), com aulas ilustradas, perguntas, provas e jogos.
 
@@ -48,7 +48,17 @@ Publicada como artefato do Claude, a página ganha três extras (fora dele, simp
 
 Antes das perguntas, cada lição abre com uma **aula**: telas curtas com título, ilustração, explicação e caixas de destaque (Exemplo, Curiosidade, Cuidado, Pense nisso, Para lembrar). As ilustrações são desenhos em SVG que seguem a cor da matéria e funcionam no tema claro e no escuro.
 
-Hoje **todas as 132 lições** das 7 matérias têm aula completa, com **276 ilustrações**, um teste rápido no meio e dois exercícios interativos extras no fim.
+Hoje **todas as 150 lições** das 8 matérias têm aula completa, com **301 ilustrações**, um teste rápido no meio, um minijogo no fim e dois exercícios interativos extras depois das perguntas.
+
+### Minijogos
+
+A última tela de cada aula é um **minijogo** para fixar o conteúdo antes das perguntas. Ele não gasta corações; se você fechar sem erros, ganha +5 XP. São três tipos:
+
+- **Classifique**: aparece um item por vez e você toca no grupo certo (oxítona, paroxítona ou proparoxítona; sujeito ou predicado; metáfora, hipérbole ou prosopopeia).
+- **Caça ao erro**: uma frase com uma palavra errada; você toca nela e vê a correção explicada. É ideal para ortografia, concordância, regência e crase.
+- **Memória**: cartas viradas para juntar em pares. Toda lição sem jogo próprio ganha uma memória montada com os pares, ou com as perguntas curtas, da própria lição.
+
+No Guia da unidade, o minijogo aparece já com o gabarito.
 
 Cada unidade tem um **Guia** no cabeçalho da trilha, com as aulas da unidade inteiras para reler. Na página do curso, a barra de unidades no topo leva direto a cada uma e mostra as coroas.
 
@@ -81,6 +91,7 @@ aulas/<matéria>-2.js unidades 2 a 4, com desenhos, testes rápidos e extras
 aulas/<matéria>-5.js unidades 5 a 6 (ou 7), idem
 livros/<livro>.js    um curso por livro (tipo: 'livro'), na aba Livros
 livros/<livro>-aulas.js aulas ilustradas, testes rápidos e extras do livro
+aulas/portugues.js  aulas, desenhos, testes, extras e minijogos (JOGOS) de Português
 ```
 
 Cada curso tem unidades; cada unidade tem lições; cada lição tem **cartões** (explicação) e **questões**:
@@ -98,6 +109,8 @@ Cada curso tem unidades; cada unidade tem lições; cada lição tem **cartões*
 ```
 
 Em `cursos/interativas.js`, `QEXTRA['fis-1-1']` acrescenta perguntas **ao fim** da lição (nunca no meio: o caderno de erros guarda a posição de cada pergunta) e `CHECAGENS['fis-1-1'] = { apos: 1, p, o: [a, b], c, e }` põe um teste rápido depois da tela de índice `apos`.
+
+Um minijogo próprio fica em `JOGOS[id]`: `{ t: 'grupos', p, grupos: [2 ou 3 nomes], itens: [[texto, índiceDoGrupo, dica?]] }`, `{ t: 'erro', p, frases: [{ f, e: índiceDaPalavraErrada, c: correção, x: explicação }] }` ou `{ t: 'memoria', p, pares: [[a, b]] }`.
 
 Uma aula ilustrada fica em `aulas/<matéria>.js`, com a mesma ID da lição:
 
