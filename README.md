@@ -2,7 +2,7 @@
 
 Uma biblioteca pessoal de cursos no estilo de um app de idiomas: cada matéria é um livro na estante, e cada livro abre uma trilha de lições curtas.
 
-**Matérias:** Filosofia, Biologia, Física, Matemática, Química, Astronomia, História e Português: 50 unidades, 150 lições e 750 questões, do básico ao século XX (física e história têm 7 unidades; as outras, 6). Português vai da fonética e da acentuação à crase, à pontuação, à redação do Enem e à literatura brasileira, do Quinhentismo ao Modernismo.
+**Matérias:** Filosofia, Biologia, Física, Matemática, Química, Astronomia, História, Português e Programação: 56 unidades, 168 lições e 840 questões, do básico ao século XX (física e história têm 7 unidades; as outras, 6). Português vai da fonética e da acentuação à crase, à pontuação, à redação do Enem e à literatura brasileira, do Quinhentismo ao Modernismo. Programação ensina lógica e Python do zero (variáveis, decisões, laços, listas, dicionários, funções, erros, objetos, busca e Big O) e termina mostrando como funcionam web, bancos de dados e Git, com trechos de código em destaque nas aulas.
 
 **Livros:** uma aba própria para conhecimentos específicos, em que cada livro vira um curso só dele. Já estão lá *As Seis Lições*, de Ludwig von Mises (6 partes, 13 lições), e *A Arte da Guerra*, de Sun Tzu (5 partes, 16 lições), com aulas ilustradas, perguntas, provas e jogos.
 
@@ -48,7 +48,7 @@ Publicada como artefato do Claude, a página ganha três extras (fora dele, simp
 
 Antes das perguntas, cada lição abre com uma **aula**: telas curtas com título, ilustração, explicação e caixas de destaque (Exemplo, Curiosidade, Cuidado, Pense nisso, Para lembrar). As ilustrações são desenhos em SVG que seguem a cor da matéria e funcionam no tema claro e no escuro.
 
-Hoje **todas as 150 lições** das 8 matérias têm aula completa, com **301 ilustrações**, um teste rápido no meio, um minijogo no fim e dois exercícios interativos extras depois das perguntas.
+Hoje **todas as 168 lições** das 9 matérias têm aula completa, com **324 ilustrações**, um teste rápido no meio, um minijogo no fim e dois exercícios interativos extras depois das perguntas.
 
 ### Minijogos
 
@@ -92,6 +92,7 @@ aulas/<matéria>-5.js unidades 5 a 6 (ou 7), idem
 livros/<livro>.js    um curso por livro (tipo: 'livro'), na aba Livros
 livros/<livro>-aulas.js aulas ilustradas, testes rápidos e extras do livro
 aulas/portugues.js  aulas, desenhos, testes, extras e minijogos (JOGOS) de Português
+aulas/programacao.js idem para Programação (com editor de código nas figuras)
 ```
 
 Cada curso tem unidades; cada unidade tem lições; cada lição tem **cartões** (explicação) e **questões**:
