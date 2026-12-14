@@ -60,6 +60,7 @@ const I = {
   alvo: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>',
   bau: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M4 14a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v13H4zM4 15h24"/><rect x="13" y="12" width="6" height="7" rx="1.5" fill="currentColor"/></svg>',
   cartas: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="3" y="7" width="15" height="20" rx="3" transform="rotate(-8 10 17)"/><rect x="14" y="5" width="15" height="20" rx="3" transform="rotate(8 21 15)"/></svg>',
+  tomada: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><circle cx="11.5" cy="14" r="1.8"/><circle cx="20.5" cy="14" r="1.8"/><circle cx="16" cy="21" r="1.8"/></svg>',
   raio: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M18 3 6 18h9l-2 11 13-16h-9z"/></svg>',
   medalha: c => `<svg viewBox="0 0 40 40"><path d="M13 2h6l-3 12h-6zM21 2h6l3 12h-6z" fill="${c}" opacity=".55"/><circle cx="20" cy="25" r="12" fill="${c}"/><circle cx="20" cy="25" r="8" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/></svg>`
 };
