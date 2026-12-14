@@ -223,3 +223,18 @@
     ] }
   ]
 });
+
+/* Onde cada lição está no livro (páginas da edição Madras, pelo índice) */
+Object.assign(window.CURSOS.find(c => c.id === 'suntzu'), {
+  capitulos: [['Prefácio', 9, 16, false], ['I · Planejamento bélico', 17, 26], ['II · Empreendendo a guerra', 27, 32], ['III · Vencer antes de lutar', 33, 38],
+    ['IV · Disposições das tropas', 39, 44], ['V · Forças normais e extraordinárias', 45, 52], ['VI · Ação ofensiva', 53, 58], ['VII · Manobras estratégicas', 59, 68],
+    ['VIII · Nove circunstâncias', 69, 72], ['IX · Marchas e topografia', 73, 82], ['X · Características do terreno', 83, 90], ['XI · Territórios de luta', 91, 100],
+    ['XII · Recursos pirotécnicos', 101, 104], ['XIII · Agentes secretos', 105, 116]],
+  trechos: {
+    'stz-1-1': ['Prefácio', 9, 16], 'stz-1-2': ['Capítulo I', 17, 21], 'stz-1-3': ['Capítulos I e II', 19, 32],
+    'stz-2-1': ['Capítulo III', 33, 35], 'stz-2-2': ['Capítulo III', 35, 38], 'stz-2-3': ['Capítulo IV', 39, 44],
+    'stz-3-1': ['Capítulo V', 45, 52], 'stz-3-2': ['Capítulo VI', 53, 58],
+    'stz-4-1': ['Capítulo VII', 59, 68], 'stz-4-2': ['Capítulo VIII', 69, 72], 'stz-4-3': ['Capítulo IX', 73, 82], 'stz-4-4': ['Capítulo X', 83, 90],
+    'stz-5-1': ['Capítulo XI', 91, 100], 'stz-5-2': ['Capítulo XII', 101, 104], 'stz-5-3': ['Capítulo XIII', 105, 110], 'stz-5-4': ['Capítulo XIII · O discípulo de Sun Tzu', 111, 116]
+  }
+});

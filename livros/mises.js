@@ -187,3 +187,18 @@
     ] }
   ]
 });
+
+/* Onde cada lição está no livro (edição brasileira, 7ª ed., 108 páginas) */
+Object.assign(window.CURSOS.find(c => c.id === 'mises'), {
+  paginas: 108,
+  capitulos: [['Prefácio', 9, 11, false], ['I · O capitalismo', 13, 25], ['II · O socialismo', 27, 43], ['III · O intervencionismo', 45, 59],
+    ['IV · A inflação', 61, 76], ['V · O investimento externo', 77, 90], ['VI · Política e ideias', 91, 102]],
+  trechos: {
+    'mis-1-1': ['Prefácio e Capítulo I', 9, 18], 'mis-1-2': ['Capítulo I', 19, 21], 'mis-1-3': ['Capítulo I', 21, 25],
+    'mis-2-1': ['Capítulo II', 27, 35], 'mis-2-2': ['Capítulo II', 35, 43],
+    'mis-3-1': ['Capítulo III', 45, 48], 'mis-3-2': ['Capítulo III', 48, 59],
+    'mis-4-1': ['Capítulo IV', 61, 66], 'mis-4-2': ['Capítulo IV', 67, 76],
+    'mis-5-1': ['Capítulo V', 77, 80], 'mis-5-2': ['Capítulo V', 80, 90],
+    'mis-6-1': ['Capítulo VI', 91, 97], 'mis-6-2': ['Capítulo VI', 97, 102]
+  }
+});

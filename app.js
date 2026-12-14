@@ -388,6 +388,25 @@ const revisaoPainel = () => {
 /* abas da estante: matérias e livros */
 const abas = qual => `<nav class="abas" aria-label="Estante"><button data-go="inicio" class="${qual === 'materias' ? 'on' : ''}" ${qual === 'materias' ? 'aria-current="page"' : ''}>${I.coluna}Matérias <small>${MATERIAS.length}</small></button><button data-go="livros" class="${qual === 'livros' ? 'on' : ''}" ${qual === 'livros' ? 'aria-current="page"' : ''}>${I.livro}Livros <small>${LIVROS.length}</small></button></nav>`;
 /* a aba Livros: cada livro enviado vira uma área de estudo própria */
+/* leitura do livro: trecho (capítulo e páginas) de cada lição e quanto do livro já foi estudado */
+const trecho = (c, l) => c.trechos && c.trechos[l.id];
+const trechoTxt = (c, l, curto) => { const r = trecho(c, l); return r ? `${curto ? r[0].replace('Capítulos', 'Caps.').replace('Capítulo', 'Cap.').replace(/ · .*/, '') : r[0]} · ${r[1] === r[2] ? 'p. ' + r[1] : `pp. ${r[1]}–${r[2]}`}` : ''; };
+const leitura = c => {
+  if (!c.capitulos) return null;
+  const lidas = new Set();
+  licoesDe(c).forEach(x => { const r = feita(x.l) && trecho(c, x.l); if (r) for (let pg = r[1]; pg <= r[2]; pg++) lidas.add(pg); });
+  let tot = 0, lid = 0;
+  const caps = c.capitulos.map(([nome, a, b, conta]) => { let k = 0; for (let pg = a; pg <= b; pg++) { tot++; if (lidas.has(pg)) { lid++; k++; } } return { nome, a, b, conta: conta !== false, feito: k === b - a + 1, parcial: k > 0 && k < b - a + 1 }; });
+  const so = caps.filter(x => x.conta);
+  return { tot, lid, pct: tot ? lid / tot : 0, caps, nCaps: so.length, capsFeitos: so.filter(x => x.feito).length, ini: c.capitulos[0][1], fim: c.capitulos[c.capitulos.length - 1][2] };
+};
+const blocoLeitura = (c, claro) => {
+  const lr = leitura(c); if (!lr) return '';
+  return `<div class="leitura ${claro ? 'claro' : ''}"><div class="leit-top">${I.livro}<b>${Math.round(lr.pct * 100)}% do livro estudado</b></div>
+    <div class="leit-bar"><i style="width:${lr.pct * 100}%"></i></div>
+    <p>${lr.lid} de ${lr.tot} páginas de texto · ${lr.capsFeitos} de ${lr.nCaps} capítulos completos${c.paginas ? ` · o livro tem ${c.paginas} páginas` : ''}</p>
+    <ul class="leit-caps">${lr.caps.map(x => `<li class="${x.feito ? 'ok' : x.parcial ? 'meio' : ''}" title="${esc(x.nome)}: páginas ${x.a} a ${x.b}"><i>${x.feito ? I.check : ''}</i><span>${esc(x.nome)}</span><small>pp. ${x.a}–${x.b}</small></li>`).join('')}</ul></div>`;
+};
 const estanteLivros = () => {
   const capas = LIVROS.map(c => {
     const p = progresso(c), t = licoesDe(c), nx = proxima(c), fe = t.filter(x => feita(x.l)).length;
@@ -396,6 +415,7 @@ const estanteLivros = () => {
         <span class="capa-ico">${I[c.icone] || I.livro}</span><b>${esc(c.nome)}</b><small>${esc(c.autor || '')}</small>
         <span class="capa-fill"><i style="width:${p * 100}%"></i></span></button>
       <div class="capa-info"><p>${esc(c.descricao)}</p>
+        ${(lr => lr ? `<p class="small capa-leit"><b>${Math.round(lr.pct * 100)}% lido</b> · ${lr.lid} de ${lr.tot} páginas · ${lr.capsFeitos} de ${lr.nCaps} capítulos${c.paginas ? ` · ${c.paginas} páginas no total` : ` · pp. ${lr.ini}–${lr.fim}`}</p>` : '')(leitura(c))}
         <p class="mut small">${c.unidades.length} partes · ${t.length} lições · ${fe} concluídas${nCoroas(c) ? ` · ${nCoroas(c)} ${nCoroas(c) === 1 ? 'coroa' : 'coroas'}` : ''}</p>
         <div class="row">${nx ? `<button class="btn" data-licao="${c.id}|${nx.l.id}">${fe ? 'Continuar' : 'Começar'}</button>` : ''}<button class="btn ghost" data-go="curso-${c.id}">Ver trilha</button></div></div></article>`;
   }).join('');
@@ -466,7 +486,7 @@ const curso = c => {
         ${cur ? '<em class="balao">Começar</em>' : ''}${due ? `<i class="due" title="Hora de revisar">${I.relogio}</i>` : ''}
         <button ${lib ? `data-licao="${c.id}|${l.id}"` : 'disabled'} aria-label="${esc(l.titulo)}${ok ? ', concluída' : lib ? '' : ', bloqueada'}${due ? ', hora de revisar' : ''}">${ok ? I.check : lib ? I.estrela.replace('#ffb400', '#fff') : I.cadeado}</button>
         ${ok ? `<div class="stars">${[1, 2, 3].map(i => i <= est ? I.estrela : I.estrelaOff).join('')}</div>` : ''}
-        <span>${esc(l.titulo)}</span></div>`;
+        <span>${esc(l.titulo)}${trecho(c, l) ? `<small class="pg">${trechoTxt(c, l, true)}</small>` : ''}</span></div>`;
     }).join('');
     const pu = u.licoes.filter(feita).length, tudo = pu === u.licoes.length, cr = coroada(c, ui);
     const dx = Math.round(Math.sin(k++ * 1.1) * 70);
@@ -474,7 +494,7 @@ const curso = c => {
         ${tudo && !cr ? '<em class="balao">Prova</em>' : ''}
         <button ${tudo ? `data-prova="${c.id}|${ui}"` : 'disabled'} aria-label="Prova da unidade ${ui + 1}${cr ? ', coroada' : tudo ? '' : ', bloqueada até concluir as lições'}">${I.coroa}</button>
         <span>${cr ? 'Unidade coroada' : 'Prova da unidade'}</span></div>`;
-    return `<div class="unit" id="u-${ui}"><div><small>Unidade ${ui + 1} · ${pu}/${u.licoes.length}${cr ? ' · coroada' : ''}</small><h2>${esc(u.titulo)}</h2></div><button class="guia" data-guia="${c.id}|${ui}">${I.livro}Guia</button></div><div class="trail"><svg class="rail" aria-hidden="true"></svg>${nos}${trofeu}</div>`;
+    return `<div class="unit" id="u-${ui}"><div><small>Unidade ${ui + 1} · ${pu}/${u.licoes.length}${cr ? ' · coroada' : ''}${(rs => rs.length ? ` · pp. ${Math.min(...rs.map(r => r[1]))}–${Math.max(...rs.map(r => r[2]))}` : '')(u.licoes.map(l => trecho(c, l)).filter(Boolean))}</small><h2>${esc(u.titulo)}</h2></div><button class="guia" data-guia="${c.id}|${ui}">${I.livro}Guia</button></div><div class="trail"><svg class="rail" aria-hidden="true"></svg>${nos}${trofeu}</div>`;
   }).join('');
   const temFeita = t.some(x => feita(x.l));
   $('#view').innerHTML = `<div class="band" style="--c:${c.cor}"><div class="wrap">
@@ -483,6 +503,7 @@ const curso = c => {
       <div class="band-ico">${I[c.icone] || I.livro}</div></div>
       <div class="bar"><i style="width:${p * 100}%"></i></div>
       <p style="font-size:14px">${t.filter(x => feita(x.l)).length} de ${t.length} lições disponíveis concluídas</p>
+      ${blocoLeitura(c, true)}
       ${temFeita ? `<button class="btn light so-ia" data-desafio="${c.id}">${I.faisca}Desafio extra com IA</button>` : ''}</div></div>
     <nav class="jump" style="--c:${c.cor}" aria-label="Unidades"><div class="wrap"><div class="jump-in">${c.unidades.map((u, ui) => {
       const fe = u.licoes.filter(feita).length, n = u.licoes.length;
@@ -658,7 +679,7 @@ const desenha = () => {
     <span class="stat">${contaCor ? I.cor + S.coracoes : `<small class="mut">${{ revisao: 'Revisão', treino: 'Treino', ia: 'Desafio', prova: `Prova · ${L.erros} ${L.erros === 1 ? "erro" : "erros"} (máx. ${PROVA_MAX_ERROS})` }[L.modo]}</small>`}</span></div>`;
   let corpo = '', pe = '';
   if (L.fase === 'cartao') {
-    corpo = `<span class="tag">${esc(L.unidade)} · aula</span><h2 class="q">${esc(L.titulo)}</h2>
+    corpo = `<span class="tag">${esc(L.unidade)} · aula</span><h2 class="q">${esc(L.titulo)}</h2>${L.it && trecho(L.c, L.it.l) ? `<p class="pg-ref">${I.livro}<span>No livro: <b>${esc(trechoTxt(L.c, L.it.l))}</b></span></p>` : ''}
       <div class="card aula"><div class="card-num"><span class="pontos">${L.cartoes.map((_, i) => `<i class="${i < L.ci ? 'f' : i === L.ci ? 'a' : ''}"></i>`).join('')}</span>Tela ${L.ci + 1} de ${nCart}</div>${tela(L.cartoes[L.ci], L.ci, true)}<button class="ibtn so-voz card-voz" data-acao="ouvir" aria-label="Ouvir esta tela">${I.falar}</button></div>`;
     pe = `<div class="pfoot"><div class="in">${L.ci > 0 ? '<button class="btn ghost" data-acao="voltar">Voltar</button>' : '<span></span>'}${pendente(L.ci) ? `<button class="btn" disabled>${L.cartoes[L.ci].jogo ? 'Termine o minijogo' : 'Responda para seguir'}</button>` : `<button class="btn" data-acao="seguir">${L.ci === nCart - 1 ? 'Ir para as perguntas' : 'Continuar'}</button>`}</div></div>`;
   } else if (L.fase === 'q') {
@@ -699,6 +720,7 @@ const desenha = () => {
     corpo = `<div class="done"><div class="confete" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i % 7) * 0.08}s;--h:${(i * 53) % 360}"></i>`).join('')}</div>
       <div class="big ${L.modo === 'prova' ? (r.passou ? 'coroa-big' : 'coroa-off') : ''}">${L.modo === 'prova' ? I.coroa : r.estrelas === 3 ? I.medalha('#ffb400') : I.medalha(L.cor)}</div><h1>${L.modo === 'prova' ? (r.passou ? 'Unidade coroada!' : 'Quase lá') : { licao: 'Lição concluída!', revisao: 'Revisão concluída!', treino: 'Treino concluído!', ia: 'Desafio concluído!' }[L.modo]}</h1>
       ${L.modo === 'prova' ? `<p class="mut">${r.passou ? `Você acertou ${L.total - L.erros} de ${L.total}. A coroa fica na trilha e na lombada do livro.` : `Você acertou ${L.total - L.erros} de ${L.total}; a coroa pede ${L.total - PROVA_MAX_ERROS}. Releia o guia da unidade e tente de novo: as perguntas mudam a cada vez.`}</p>` : ''}
+      ${lic && L.it && trecho(L.c, L.it.l) ? (lr => `<div class="nova">${I.livro}<div><small class="mut">Você estudou ${esc(trechoTxt(L.c, L.it.l))}</small><b>${Math.round(lr.pct * 100)}% do livro · ${lr.lid} de ${lr.tot} páginas</b></div></div>`)(leitura(L.c)) : ''}
       ${r.rev ? `<p class="mut">Esta lição volta para revisão ${r.rev === 1 ? 'amanhã' : `em ${r.rev} dias`}.</p>` : ''}
       ${lic ? `<div class="stars big-stars">${[1, 2, 3].map(i => i <= r.estrelas ? I.estrela : I.estrelaOff).join('')}</div>` : ''}
       ${r.nivel ? `<div class="levelup"><b>Nível ${r.nivel}!</b><span>Você subiu de nível.</span></div>` : ''}

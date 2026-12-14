@@ -64,6 +64,10 @@ Cada unidade tem um **Guia** no cabeçalho da trilha, com as aulas da unidade in
 
 ## A aba Livros
 
+Cada livro mostra **onde está o conteúdo no livro de verdade**. Na trilha, cada lição traz o capítulo e as páginas (ex.: "Cap. III · pp. 45–48"), e o cabeçalho de cada unidade mostra o intervalo de páginas. Dentro da aula aparece "No livro: Capítulo III · pp. 45–48". No topo do curso há um painel de leitura com a **porcentagem do livro estudada**, as páginas de texto já cobertas, os capítulos completos (verde), em andamento (meio preenchido) e por fazer, e o número de páginas do livro. A estante de livros e a tela de fim de lição também mostram esse avanço. *As Seis Lições* usa a paginação da 7ª edição brasileira (108 páginas); *A Arte da Guerra*, as páginas do índice da edição Madras.
+
+Para um livro novo, os dados ficam no fim do arquivo do livro: `capitulos: [[nome, pág. inicial, pág. final]]`, `trechos: { idDaLição: [capítulo, pág. inicial, pág. final] }` e, se quiser, `paginas` (total).
+
 Na tela inicial, as abas **Matérias** e **Livros** separam as duas estantes. Cada livro aparece como uma capa, com autor, progresso e o botão para continuar. Por dentro, funciona igual a uma matéria: trilha por capítulos, aula ilustrada antes das perguntas, teste rápido, prova que coroa cada parte, revisão espaçada, treino e Arcade.
 
 | Livro | Partes | Lições | Ilustrações |
