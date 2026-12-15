@@ -83,6 +83,15 @@ Na tela inicial, as abas **Matérias** e **Livros** separam as duas estantes. Ca
   descricao: '…', unidades: [ /* uma unidade por parte ou capítulo */ ] });
 ```
 
+## A aba Cursos
+
+Cursos preparatórios para concursos, organizados em três níveis: **curso** (o concurso), **módulo** (a disciplina e o professor) e **aula** (cada apostila vira uma trilha própria).
+
+- **INSS · Técnico do Seguro Social › Direito Previdenciário (Prof. Rubens Maurício) › Aula 01**: Seguridade Social, conceito e princípios. São 5 unidades e 15 lições: o art. 194, Saúde, Assistência e Previdência, o quadro comparativo das três áreas e os sete princípios do parágrafo único (universalidade, uniformidade e equivalência, seletividade e distributividade, irredutibilidade, equidade, diversidade do financiamento, gestão quadripartite), além da solidariedade e da noventena. Tem 21 ilustrações, questões no estilo CEBRASPE e minijogos.
+- Cada lição mostra a parte e as páginas da apostila, e a trilha mostra quanto da apostila (em páginas de teoria) já foi estudado, como nos livros.
+
+**Para acrescentar uma aula:** mande o PDF e diga o curso e o módulo. Cada aula é um par de arquivos em `concursos/`: o curso, com `tipo: 'curso'`, `concurso`, `modulo`, `prof`, `doc: 'apostila'`, `capitulos` e `trechos`, e as aulas. Aulas com o mesmo `concurso` e `modulo` aparecem agrupadas.
+
 ## Estrutura
 
 ```
@@ -95,6 +104,8 @@ aulas/<matéria>-2.js unidades 2 a 4, com desenhos, testes rápidos e extras
 aulas/<matéria>-5.js unidades 5 a 6 (ou 7), idem
 livros/<livro>.js    um curso por livro (tipo: 'livro'), na aba Livros
 livros/<livro>-aulas.js aulas ilustradas, testes rápidos e extras do livro
+concursos/<aula>.js  uma aula de curso preparatório (tipo: 'curso'), na aba Cursos
+concursos/<aula>-aulas.js aulas ilustradas, testes, extras e minijogos da aula
 aulas/portugues.js  aulas, desenhos, testes, extras e minijogos (JOGOS) de Português
 aulas/programacao.js idem para Programação (com editor de código nas figuras)
 aulas/eletricista.js idem para Eletricista (circuitos, quadro, tomadas, projeto)

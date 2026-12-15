@@ -4,7 +4,8 @@
 {
 const CURSOS = window.CURSOS || [];
 /* matérias ficam na estante; livros (tipo: 'livro', em livros/*.js) têm a aba própria */
-const MATERIAS = CURSOS.filter(c => c.tipo !== 'livro'), LIVROS = CURSOS.filter(c => c.tipo === 'livro');
+const MATERIAS = CURSOS.filter(c => !c.tipo), LIVROS = CURSOS.filter(c => c.tipo === 'livro'), PREPS = CURSOS.filter(c => c.tipo === 'curso');
+/* cursos preparatórios (tipo: 'curso', em concursos/*.js): concurso › módulo › matéria (aula) */
 const AULAS = window.AULAS || {}; // aulas ilustradas: aulas/<matéria>.js
 const FIG = window.FIG || {};     // ilustrações em SVG, por nome
 const QEX = window.QEXTRA || {}, CHK = window.CHECAGENS || {}; // exercícios interativos e testes rápidos: cursos/interativas.js
@@ -61,6 +62,8 @@ const I = {
   bau: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M4 14a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v13H4zM4 15h24"/><rect x="13" y="12" width="6" height="7" rx="1.5" fill="currentColor"/></svg>',
   cartas: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="3" y="7" width="15" height="20" rx="3" transform="rotate(-8 10 17)"/><rect x="14" y="5" width="15" height="20" rx="3" transform="rotate(8 21 15)"/></svg>',
   tomada: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><circle cx="11.5" cy="14" r="1.8"/><circle cx="20.5" cy="14" r="1.8"/><circle cx="16" cy="21" r="1.8"/></svg>',
+  escudo: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3 5 7v8c0 7 5 12 11 14 6-2 11-7 11-14V7z"/><path d="m11 16 4 4 7-8"/></svg>',
+  capelo: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12 16 5l14 7-14 7z"/><path d="M8 15v7c4 4 12 4 16 0v-7M28 13v8"/></svg>',
   raio: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M18 3 6 18h9l-2 11 13-16h-9z"/></svg>',
   medalha: c => `<svg viewBox="0 0 40 40"><path d="M13 2h6l-3 12h-6zM21 2h6l3 12h-6z" fill="${c}" opacity=".55"/><circle cx="20" cy="25" r="12" fill="${c}"/><circle cx="20" cy="25" r="8" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/></svg>`
 };
@@ -387,7 +390,9 @@ const revisaoPainel = () => {
     ${mostra.length ? `<ul class="rev-lista">${mostra.map(x => `<li style="--c:${x.c.cor}"><i></i><div><b>${esc(x.l.titulo)}</b><small class="mut">${esc(x.c.nome)}</small></div><button class="btn ghost" data-licao="${x.c.id}|${x.l.id}">Revisar</button></li>`).join('')}</ul>${lista.length > mostra.length ? `<p class="mut small">E mais ${lista.length - mostra.length}. Elas aparecem aqui conforme você revisa.</p>` : ''}` : ''}</div>`;
 };
 /* abas da estante: matérias e livros */
-const abas = qual => `<nav class="abas" aria-label="Estante"><button data-go="inicio" class="${qual === 'materias' ? 'on' : ''}" ${qual === 'materias' ? 'aria-current="page"' : ''}>${I.coluna}Matérias <small>${MATERIAS.length}</small></button><button data-go="livros" class="${qual === 'livros' ? 'on' : ''}" ${qual === 'livros' ? 'aria-current="page"' : ''}>${I.livro}Livros <small>${LIVROS.length}</small></button></nav>`;
+const abas = qual => `<nav class="abas" aria-label="Estante"><button data-go="inicio" class="${qual === 'materias' ? 'on' : ''}" ${qual === 'materias' ? 'aria-current="page"' : ''}>${I.coluna}Matérias <small>${MATERIAS.length}</small></button><button data-go="livros" class="${qual === 'livros' ? 'on' : ''}" ${qual === 'livros' ? 'aria-current="page"' : ''}>${I.livro}Livros <small>${LIVROS.length}</small></button><button data-go="cursos" class="${qual === 'cursos' ? 'on' : ''}" ${qual === 'cursos' ? 'aria-current="page"' : ''}>${I.capelo}Cursos <small>${PREPS.length}</small></button></nav>`;
+/* palavras do material de leitura: livro ou apostila */
+const PAL = c => c.doc === 'apostila' ? { do: 'da apostila', no: 'Na apostila', tem: 'a apostila tem', lido: 'da apostila' } : { do: 'do livro', no: 'No livro', tem: 'o livro tem', lido: 'lido' };
 /* a aba Livros: cada livro enviado vira uma área de estudo própria */
 /* leitura do livro: trecho (capítulo e páginas) de cada lição e quanto do livro já foi estudado */
 const trecho = (c, l) => c.trechos && c.trechos[l.id];
@@ -403,9 +408,9 @@ const leitura = c => {
 };
 const blocoLeitura = (c, claro) => {
   const lr = leitura(c); if (!lr) return '';
-  return `<div class="leitura ${claro ? 'claro' : ''}"><div class="leit-top">${I.livro}<b>${Math.round(lr.pct * 100)}% do livro estudado</b></div>
+  return `<div class="leitura ${claro ? 'claro' : ''}"><div class="leit-top">${I.livro}<b>${Math.round(lr.pct * 100)}% ${PAL(c).do} estudado</b></div>
     <div class="leit-bar"><i style="width:${lr.pct * 100}%"></i></div>
-    <p>${lr.lid} de ${lr.tot} páginas de texto · ${lr.capsFeitos} de ${lr.nCaps} capítulos completos${c.paginas ? ` · o livro tem ${c.paginas} páginas` : ''}</p>
+    <p>${lr.lid} de ${lr.tot} páginas de ${c.doc === 'apostila' ? 'teoria' : 'texto'} · ${lr.capsFeitos} de ${lr.nCaps} ${c.doc === 'apostila' ? 'partes completas' : 'capítulos completos'}${c.paginas ? ` · ${PAL(c).tem} ${c.paginas} páginas` : ''}</p>
     <ul class="leit-caps">${lr.caps.map(x => `<li class="${x.feito ? 'ok' : x.parcial ? 'meio' : ''}" title="${esc(x.nome)}: páginas ${x.a} a ${x.b}"><i>${x.feito ? I.check : ''}</i><span>${esc(x.nome)}</span><small>pp. ${x.a}–${x.b}</small></li>`).join('')}</ul></div>`;
 };
 const estanteLivros = () => {
@@ -428,6 +433,34 @@ const estanteLivros = () => {
       <h2>Quer estudar outro livro?</h2>
       <p class="mut">Mande o PDF do livro ao Claude e peça para criar a área de estudo dele. Ele lê o livro inteiro e monta as aulas, as ilustrações, as perguntas e a prova de cada parte, como estes. O livro novo aparece aqui, ao lado dos outros.</p></div></div>
     <p class="mut small">As lições dos livros também entram na revisão espaçada, no treino e nos jogos do Arcade.</p>
+  </div>`;
+};
+const estanteCursos = () => {
+  const grupos = [];
+  PREPS.forEach(c => { let g = grupos.find(x => x.nome === c.concurso); if (!g) grupos.push(g = { nome: c.concurso, mods: [] });
+    let m = g.mods.find(x => x.nome === c.modulo); if (!m) g.mods.push(m = { nome: c.modulo, prof: c.prof, aulas: [] }); m.aulas.push(c); });
+  const aula = c => {
+    const p = progresso(c), t = licoesDe(c), nx = proxima(c), fe = t.filter(x => feita(x.l)).length, lr = leitura(c);
+    return `<article class="aula-c" style="--c:${c.cor}"><button class="aula-ico" data-go="curso-${c.id}" aria-label="Abrir ${esc(c.nome)}">${I[c.icone] || I.capelo}</button>
+      <div class="aula-info"><h4>${esc(c.nome)}${c.autor ? ` <small>${esc(c.autor)}</small>` : ''}</h4><p class="mut small">${esc(c.descricao)}</p>
+        <div class="aula-bar"><i style="width:${p * 100}%"></i></div>
+        <p class="small">${fe} de ${t.length} lições · ${c.unidades.length} unidades${lr ? ` · <b class="capa-leit">${Math.round(lr.pct * 100)}% ${PAL(c).do}</b> (${lr.lid} de ${lr.tot} pp. de teoria)` : ''}${nCoroas(c) ? ` · ${nCoroas(c)} ${nCoroas(c) === 1 ? 'coroa' : 'coroas'}` : ''}</p>
+        <div class="row">${nx ? `<button class="btn" data-licao="${c.id}|${nx.l.id}">${fe ? 'Continuar' : 'Começar'}</button>` : ''}<button class="btn ghost" data-go="curso-${c.id}">Ver trilha</button></div></div></article>`;
+  };
+  const html = grupos.map(g => {
+    const todas = g.mods.flatMap(m => m.aulas), tl = todas.flatMap(licoesDe), fe = tl.filter(x => feita(x.l)).length;
+    return `<section class="concurso"><header><span class="conc-ico">${I.capelo}</span><div><small class="mut">Curso preparatório</small><h2>${esc(g.nome)}</h2>
+      <p class="mut small">${g.mods.length} ${g.mods.length === 1 ? 'módulo' : 'módulos'} · ${todas.length} ${todas.length === 1 ? 'aula' : 'aulas'} · ${fe} de ${tl.length} lições feitas</p></div></header>
+      ${g.mods.map(m => `<div class="modulo"><h3>${esc(m.nome)}${m.prof ? ` <small>${esc(m.prof)}</small>` : ''}</h3>${m.aulas.map(aula).join('')}</div>`).join('')}</section>`;
+  }).join('');
+  $('#view').innerHTML = `<div class="wrap">
+    <div class="hero"><div><h1>Seus cursos</h1><p>Preparação para concursos: cada curso tem módulos (as disciplinas) e, dentro deles, as aulas da apostila viram trilhas com aulas ilustradas, questões no estilo da banca, provas e jogos.</p></div></div>
+    ${abas('cursos')}
+    ${html || '<p class="mut">Nenhum curso ainda.</p>'}
+    <div class="panel treino novo-livro"><div class="ico" style="--c:#00739d">${I.capelo}</div><div style="flex:1">
+      <h2>Chegou a próxima aula?</h2>
+      <p class="mut">Mande o PDF da apostila ao Claude e diga em que curso e módulo ela entra (ou peça um curso novo). Ele lê a aula inteira e monta a trilha dela aqui, com a parte e as páginas de cada lição.</p></div></div>
+    <p class="mut small">As lições dos cursos também entram na revisão espaçada, no treino e nos jogos do Arcade.</p>
   </div>`;
 };
 const inicio = () => {
@@ -499,7 +532,8 @@ const curso = c => {
   }).join('');
   const temFeita = t.some(x => feita(x.l));
   $('#view').innerHTML = `<div class="band" style="--c:${c.cor}"><div class="wrap">
-      ${c.tipo === 'livro' ? '<button class="back" data-go="livros">← Livros</button>' : '<button class="back" data-go="inicio">← Estante</button>'}
+      ${c.tipo === 'livro' ? '<button class="back" data-go="livros">← Livros</button>' : c.tipo === 'curso' ? '<button class="back" data-go="cursos">← Cursos</button>' : '<button class="back" data-go="inicio">← Estante</button>'}
+      ${c.tipo === 'curso' ? `<p class="trilho-curso">${esc(c.concurso)} › ${esc(c.modulo)}${c.prof ? ` · ${esc(c.prof)}` : ''}</p>` : ''}
       <div class="band-row"><div>${c.autor ? `<small class="autor">${esc(c.autor)}</small>` : ''}<h1>${esc(c.nome)}</h1><p>${esc(c.descricao)}</p></div>
       <div class="band-ico">${I[c.icone] || I.livro}</div></div>
       <div class="bar"><i style="width:${p * 100}%"></i></div>
@@ -680,7 +714,7 @@ const desenha = () => {
     <span class="stat">${contaCor ? I.cor + S.coracoes : `<small class="mut">${{ revisao: 'Revisão', treino: 'Treino', ia: 'Desafio', prova: `Prova · ${L.erros} ${L.erros === 1 ? "erro" : "erros"} (máx. ${PROVA_MAX_ERROS})` }[L.modo]}</small>`}</span></div>`;
   let corpo = '', pe = '';
   if (L.fase === 'cartao') {
-    corpo = `<span class="tag">${esc(L.unidade)} · aula</span><h2 class="q">${esc(L.titulo)}</h2>${L.it && trecho(L.c, L.it.l) ? `<p class="pg-ref">${I.livro}<span>No livro: <b>${esc(trechoTxt(L.c, L.it.l))}</b></span></p>` : ''}
+    corpo = `<span class="tag">${esc(L.unidade)} · aula</span><h2 class="q">${esc(L.titulo)}</h2>${L.it && trecho(L.c, L.it.l) ? `<p class="pg-ref">${I.livro}<span>${PAL(L.c).no}: <b>${esc(trechoTxt(L.c, L.it.l))}</b></span></p>` : ''}
       <div class="card aula"><div class="card-num"><span class="pontos">${L.cartoes.map((_, i) => `<i class="${i < L.ci ? 'f' : i === L.ci ? 'a' : ''}"></i>`).join('')}</span>Tela ${L.ci + 1} de ${nCart}</div>${tela(L.cartoes[L.ci], L.ci, true)}<button class="ibtn so-voz card-voz" data-acao="ouvir" aria-label="Ouvir esta tela">${I.falar}</button></div>`;
     pe = `<div class="pfoot"><div class="in">${L.ci > 0 ? '<button class="btn ghost" data-acao="voltar">Voltar</button>' : '<span></span>'}${pendente(L.ci) ? `<button class="btn" disabled>${L.cartoes[L.ci].jogo ? 'Termine o minijogo' : 'Responda para seguir'}</button>` : `<button class="btn" data-acao="seguir">${L.ci === nCart - 1 ? 'Ir para as perguntas' : 'Continuar'}</button>`}</div></div>`;
   } else if (L.fase === 'q') {
@@ -721,7 +755,7 @@ const desenha = () => {
     corpo = `<div class="done"><div class="confete" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i % 7) * 0.08}s;--h:${(i * 53) % 360}"></i>`).join('')}</div>
       <div class="big ${L.modo === 'prova' ? (r.passou ? 'coroa-big' : 'coroa-off') : ''}">${L.modo === 'prova' ? I.coroa : r.estrelas === 3 ? I.medalha('#ffb400') : I.medalha(L.cor)}</div><h1>${L.modo === 'prova' ? (r.passou ? 'Unidade coroada!' : 'Quase lá') : { licao: 'Lição concluída!', revisao: 'Revisão concluída!', treino: 'Treino concluído!', ia: 'Desafio concluído!' }[L.modo]}</h1>
       ${L.modo === 'prova' ? `<p class="mut">${r.passou ? `Você acertou ${L.total - L.erros} de ${L.total}. A coroa fica na trilha e na lombada do livro.` : `Você acertou ${L.total - L.erros} de ${L.total}; a coroa pede ${L.total - PROVA_MAX_ERROS}. Releia o guia da unidade e tente de novo: as perguntas mudam a cada vez.`}</p>` : ''}
-      ${lic && L.it && trecho(L.c, L.it.l) ? (lr => `<div class="nova">${I.livro}<div><small class="mut">Você estudou ${esc(trechoTxt(L.c, L.it.l))}</small><b>${Math.round(lr.pct * 100)}% do livro · ${lr.lid} de ${lr.tot} páginas</b></div></div>`)(leitura(L.c)) : ''}
+      ${lic && L.it && trecho(L.c, L.it.l) ? (lr => `<div class="nova">${I.livro}<div><small class="mut">Você estudou ${esc(trechoTxt(L.c, L.it.l))}</small><b>${Math.round(lr.pct * 100)}% ${PAL(L.c).do} · ${lr.lid} de ${lr.tot} páginas</b></div></div>`)(leitura(L.c)) : ''}
       ${r.rev ? `<p class="mut">Esta lição volta para revisão ${r.rev === 1 ? 'amanhã' : `em ${r.rev} dias`}.</p>` : ''}
       ${lic ? `<div class="stars big-stars">${[1, 2, 3].map(i => i <= r.estrelas ? I.estrela : I.estrelaOff).join('')}</div>` : ''}
       ${r.nivel ? `<div class="levelup"><b>Nível ${r.nivel}!</b><span>Você subiu de nível.</span></div>` : ''}
@@ -949,7 +983,7 @@ const rota = () => {
   topo();
   const h = location.hash.slice(1);
   const c = h.startsWith('curso-') && CURSOS.find(x => 'curso-' + x.id === h);
-  if (c) curso(c); else if (h === 'livros') estanteLivros(); else inicio();
+  if (c) curso(c); else if (h === 'livros') estanteLivros(); else if (h === 'cursos') estanteCursos(); else inicio();
 };
 const ir = alvo => { if (location.hash.slice(1) === alvo) rota(); else location.hash = alvo; window.scrollTo(0, 0); };
 let confirmaZerar = false;
