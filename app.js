@@ -4,8 +4,9 @@
 {
 const CURSOS = window.CURSOS || [];
 /* matérias ficam na estante; livros (tipo: 'livro', em livros/*.js) têm a aba própria */
-const MATERIAS = CURSOS.filter(c => !c.tipo), LIVROS = CURSOS.filter(c => c.tipo === 'livro'), PREPS = CURSOS.filter(c => c.tipo === 'curso');
+const MATERIAS = CURSOS.filter(c => !c.tipo), LIVROS = CURSOS.filter(c => c.tipo === 'livro'), PREPS = CURSOS.filter(c => c.tipo === 'curso'), VIDS = CURSOS.filter(c => c.tipo === 'video');
 /* cursos preparatórios (tipo: 'curso', em concursos/*.js): concurso › módulo › matéria (aula) */
+/* vídeos (tipo: 'video', em videos/*.js): módulo › vídeo; campos modulo, canal, yt (id do YouTube), duracao */
 const AULAS = window.AULAS || {}; // aulas ilustradas: aulas/<matéria>.js
 const FIG = window.FIG || {};     // ilustrações em SVG, por nome
 const QEX = window.QEXTRA || {}, CHK = window.CHECAGENS || {}; // exercícios interativos e testes rápidos: cursos/interativas.js
@@ -63,6 +64,7 @@ const I = {
   cartas: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="3" y="7" width="15" height="20" rx="3" transform="rotate(-8 10 17)"/><rect x="14" y="5" width="15" height="20" rx="3" transform="rotate(8 21 15)"/></svg>',
   tomada: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><circle cx="11.5" cy="14" r="1.8"/><circle cx="20.5" cy="14" r="1.8"/><circle cx="16" cy="21" r="1.8"/></svg>',
   escudo: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3 5 7v8c0 7 5 12 11 14 6-2 11-7 11-14V7z"/><path d="m11 16 4 4 7-8"/></svg>',
+  play: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="6" width="26" height="20" rx="5"/><path d="M13 11.5v9l8-4.5z" fill="currentColor"/></svg>',
   capelo: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12 16 5l14 7-14 7z"/><path d="M8 15v7c4 4 12 4 16 0v-7M28 13v8"/></svg>',
   raio: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M18 3 6 18h9l-2 11 13-16h-9z"/></svg>',
   medalha: c => `<svg viewBox="0 0 40 40"><path d="M13 2h6l-3 12h-6zM21 2h6l3 12h-6z" fill="${c}" opacity=".55"/><circle cx="20" cy="25" r="12" fill="${c}"/><circle cx="20" cy="25" r="8" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/></svg>`
@@ -390,7 +392,7 @@ const revisaoPainel = () => {
     ${mostra.length ? `<ul class="rev-lista">${mostra.map(x => `<li style="--c:${x.c.cor}"><i></i><div><b>${esc(x.l.titulo)}</b><small class="mut">${esc(x.c.nome)}</small></div><button class="btn ghost" data-licao="${x.c.id}|${x.l.id}">Revisar</button></li>`).join('')}</ul>${lista.length > mostra.length ? `<p class="mut small">E mais ${lista.length - mostra.length}. Elas aparecem aqui conforme você revisa.</p>` : ''}` : ''}</div>`;
 };
 /* abas da estante: matérias e livros */
-const abas = qual => `<nav class="abas" aria-label="Estante"><button data-go="inicio" class="${qual === 'materias' ? 'on' : ''}" ${qual === 'materias' ? 'aria-current="page"' : ''}>${I.coluna}Matérias <small>${MATERIAS.length}</small></button><button data-go="livros" class="${qual === 'livros' ? 'on' : ''}" ${qual === 'livros' ? 'aria-current="page"' : ''}>${I.livro}Livros <small>${LIVROS.length}</small></button><button data-go="cursos" class="${qual === 'cursos' ? 'on' : ''}" ${qual === 'cursos' ? 'aria-current="page"' : ''}>${I.capelo}Cursos <small>${PREPS.length}</small></button></nav>`;
+const abas = qual => `<nav class="abas" aria-label="Estante"><button data-go="inicio" class="${qual === 'materias' ? 'on' : ''}" ${qual === 'materias' ? 'aria-current="page"' : ''}>${I.coluna}Matérias <small>${MATERIAS.length}</small></button><button data-go="livros" class="${qual === 'livros' ? 'on' : ''}" ${qual === 'livros' ? 'aria-current="page"' : ''}>${I.livro}Livros <small>${LIVROS.length}</small></button><button data-go="cursos" class="${qual === 'cursos' ? 'on' : ''}" ${qual === 'cursos' ? 'aria-current="page"' : ''}>${I.capelo}Cursos <small>${PREPS.length}</small></button><button data-go="videos" class="${qual === 'videos' ? 'on' : ''}" ${qual === 'videos' ? 'aria-current="page"' : ''}>${I.play}Vídeos <small>${VIDS.length}</small></button></nav>`;
 /* palavras do material de leitura: livro ou apostila */
 const PAL = c => c.doc === 'apostila' ? { do: 'da apostila', no: 'Na apostila', tem: 'a apostila tem', lido: 'da apostila' } : { do: 'do livro', no: 'No livro', tem: 'o livro tem', lido: 'lido' };
 /* a aba Livros: cada livro enviado vira uma área de estudo própria */
@@ -463,6 +465,31 @@ const estanteCursos = () => {
     <p class="mut small">As lições dos cursos também entram na revisão espaçada, no treino e nos jogos do Arcade.</p>
   </div>`;
 };
+const estanteVideos = () => {
+  const mods = [];
+  VIDS.forEach(c => { let m = mods.find(x => x.nome === c.modulo); if (!m) mods.push(m = { nome: c.modulo || 'Vídeos', vids: [] }); m.vids.push(c); });
+  const card = c => {
+    const p = progresso(c), t = licoesDe(c), nx = proxima(c), fe = t.filter(x => feita(x.l)).length;
+    return `<article class="aula-c" style="--c:${c.cor}"><button class="aula-ico" data-go="curso-${c.id}" aria-label="Abrir ${esc(c.nome)}">${I[c.icone] || I.play}</button>
+      <div class="aula-info"><h4>${esc(c.nome)}${c.canal ? ` <small>${esc(c.canal)}</small>` : ''}</h4><p class="mut small">${esc(c.descricao)}</p>
+        <div class="aula-bar"><i style="width:${p * 100}%"></i></div>
+        <p class="small">${fe} de ${t.length} lições · ${c.unidades.length} unidades${c.duracao ? ` · vídeo de ${esc(c.duracao)}` : ''}${nCoroas(c) ? ` · ${nCoroas(c)} ${nCoroas(c) === 1 ? 'coroa' : 'coroas'}` : ''}</p>
+        <div class="row">${nx ? `<button class="btn" data-licao="${c.id}|${nx.l.id}">${fe ? 'Continuar' : 'Começar'}</button>` : ''}<button class="btn ghost" data-go="curso-${c.id}">Ver trilha</button>${c.yt ? `<a class="btn ghost" href="https://www.youtube.com/watch?v=${encodeURIComponent(c.yt)}" target="_blank" rel="noopener">Assistir ↗</a>` : ''}</div></div></article>`;
+  };
+  const html = mods.map(m => { const tl = m.vids.flatMap(licoesDe), fe = tl.filter(x => feita(x.l)).length;
+    return `<section class="concurso"><header><span class="conc-ico">${I.play}</span><div><small class="mut">Módulo em vídeo</small><h2>${esc(m.nome)}</h2>
+      <p class="mut small">${m.vids.length} ${m.vids.length === 1 ? 'vídeo' : 'vídeos'} · ${fe} de ${tl.length} lições feitas</p></div></header>
+      <div class="modulo">${m.vids.map(card).join('')}</div></section>`; }).join('');
+  $('#view').innerHTML = `<div class="wrap">
+    <div class="hero"><div><h1>Seus vídeos</h1><p>Vídeos do YouTube transformados em estudo: cada vídeo vira uma trilha com aulas ilustradas, questões e jogos, e cada lição diz em que trecho do vídeo (minutos) aquele assunto aparece.</p></div></div>
+    ${abas('videos')}
+    ${html || '<p class="mut">Nenhum vídeo ainda. O primeiro módulo aparece aqui assim que você mandar um link.</p>'}
+    <div class="panel treino novo-livro"><div class="ico" style="--c:#c4302b">${I.play}</div><div style="flex:1">
+      <h2>Tem um vídeo para estudar?</h2>
+      <p class="mut">Mande o link do YouTube ao Claude e diga em que módulo ele entra (ou peça um módulo novo). Ele lê a transcrição do vídeo (as legendas, mesmo as automáticas), sintetiza o conteúdo e monta a trilha aqui, com os minutos de cada lição.</p></div></div>
+    <p class="mut small">As lições dos vídeos também entram na revisão espaçada, no treino e nos jogos do Arcade.</p>
+  </div>`;
+};
 const inicio = () => {
   const alturas = [240, 214, 252, 226, 244, 206, 232];
   const livros = MATERIAS.map((c, i) => {
@@ -532,8 +559,9 @@ const curso = c => {
   }).join('');
   const temFeita = t.some(x => feita(x.l));
   $('#view').innerHTML = `<div class="band" style="--c:${c.cor}"><div class="wrap">
-      ${c.tipo === 'livro' ? '<button class="back" data-go="livros">← Livros</button>' : c.tipo === 'curso' ? '<button class="back" data-go="cursos">← Cursos</button>' : '<button class="back" data-go="inicio">← Estante</button>'}
+      ${c.tipo === 'livro' ? '<button class="back" data-go="livros">← Livros</button>' : c.tipo === 'curso' ? '<button class="back" data-go="cursos">← Cursos</button>' : c.tipo === 'video' ? '<button class="back" data-go="videos">← Vídeos</button>' : '<button class="back" data-go="inicio">← Estante</button>'}
       ${c.tipo === 'curso' ? `<p class="trilho-curso">${esc(c.concurso)} › ${esc(c.modulo)}${c.prof ? ` · ${esc(c.prof)}` : ''}</p>` : ''}
+      ${c.tipo === 'video' ? `<p class="trilho-curso">${esc(c.modulo)}${c.canal ? ` · ${esc(c.canal)}` : ''}${c.duracao ? ` · ${esc(c.duracao)}` : ''}${c.yt ? ` · <a href="https://www.youtube.com/watch?v=${encodeURIComponent(c.yt)}" target="_blank" rel="noopener">Assistir no YouTube ↗</a>` : ''}</p>` : ''}
       <div class="band-row"><div>${c.autor ? `<small class="autor">${esc(c.autor)}</small>` : ''}<h1>${esc(c.nome)}</h1><p>${esc(c.descricao)}</p></div>
       <div class="band-ico">${I[c.icone] || I.livro}</div></div>
       <div class="bar"><i style="width:${p * 100}%"></i></div>
@@ -983,7 +1011,7 @@ const rota = () => {
   topo();
   const h = location.hash.slice(1);
   const c = h.startsWith('curso-') && CURSOS.find(x => 'curso-' + x.id === h);
-  if (c) curso(c); else if (h === 'livros') estanteLivros(); else if (h === 'cursos') estanteCursos(); else inicio();
+  if (c) curso(c); else if (h === 'livros') estanteLivros(); else if (h === 'cursos') estanteCursos(); else if (h === 'videos') estanteVideos(); else inicio();
 };
 const ir = alvo => { if (location.hash.slice(1) === alvo) rota(); else location.hash = alvo; window.scrollTo(0, 0); };
 let confirmaZerar = false;

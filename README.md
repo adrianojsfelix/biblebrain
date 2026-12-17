@@ -83,6 +83,10 @@ Na tela inicial, as abas **Matérias** e **Livros** separam as duas estantes. Ca
   descricao: '…', unidades: [ /* uma unidade por parte ou capítulo */ ] });
 ```
 
+## A aba Vídeos
+
+Vídeos do YouTube viram trilhas de estudo. Mande o link e diga o módulo: o conteúdo é sintetizado a partir da transcrição (legendas manuais ou automáticas) e cada lição indica o trecho do vídeo, em minutos. Os dados ficam em `videos/*.js`, com `tipo: 'video'` e os campos `modulo`, `canal`, `yt` (id do vídeo) e `duracao`. O vídeo precisa ter legendas.
+
 ## A aba Cursos
 
 Cursos preparatórios para concursos, organizados em três níveis: **curso** (o concurso), **módulo** (a disciplina e o professor) e **aula** (cada apostila vira uma trilha própria).
