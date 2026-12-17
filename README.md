@@ -85,7 +85,10 @@ Na tela inicial, as abas **Matérias** e **Livros** separam as duas estantes. Ca
 
 ## A aba Vídeos
 
-Vídeos do YouTube viram trilhas de estudo. Mande o link e diga o módulo: o conteúdo é sintetizado a partir da transcrição (legendas manuais ou automáticas) e cada lição indica o trecho do vídeo, em minutos. Os dados ficam em `videos/*.js`, com `tipo: 'video'` e os campos `modulo`, `canal`, `yt` (id do vídeo) e `duracao`. O vídeo precisa ter legendas.
+Vídeos do YouTube viram trilhas de estudo. Mande o link e diga o módulo: o conteúdo é sintetizado a partir da transcrição (legendas manuais ou automáticas) e cada lição indica o trecho do vídeo, em minutos. Os dados ficam em `videos/*.js`, com `tipo: 'video'` e os campos `modulo`, `canal`, `yt` (id do vídeo) e `duracao`. O vídeo precisa ter legendas, ou então o arquivo do vídeo (mp4) é enviado e o áudio é transcrito localmente. Cada lição pode ter `tempos: {id: [rótulo, 'mm:ss', 'mm:ss']}`, e a aula mostra o trecho com um link que abre o YouTube naquele minuto.
+
+Módulos atuais:
+- **Comunicação e Oratória** › *Como falar de forma brilhante* (Joseph Tsar, 31:50): 6 unidades, 18 lições e 20 ilustrações sobre clareza, textura e conforto (`videos/falar-bem.js`, `videos/falar-bem-aulas.js`).
 
 ## A aba Cursos
 

@@ -64,6 +64,7 @@ const I = {
   cartas: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="3" y="7" width="15" height="20" rx="3" transform="rotate(-8 10 17)"/><rect x="14" y="5" width="15" height="20" rx="3" transform="rotate(8 21 15)"/></svg>',
   tomada: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><circle cx="11.5" cy="14" r="1.8"/><circle cx="20.5" cy="14" r="1.8"/><circle cx="16" cy="21" r="1.8"/></svg>',
   escudo: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3 5 7v8c0 7 5 12 11 14 6-2 11-7 11-14V7z"/><path d="m11 16 4 4 7-8"/></svg>',
+  mic: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="11" y="3" width="10" height="16" rx="5"/><path d="M6 15a10 10 0 0 0 20 0M16 25v4M11 29h10"/></svg>',
   play: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="6" width="26" height="20" rx="5"/><path d="M13 11.5v9l8-4.5z" fill="currentColor"/></svg>',
   capelo: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12 16 5l14 7-14 7z"/><path d="M8 15v7c4 4 12 4 16 0v-7M28 13v8"/></svg>',
   raio: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M18 3 6 18h9l-2 11 13-16h-9z"/></svg>',
@@ -398,6 +399,10 @@ const PAL = c => c.doc === 'apostila' ? { do: 'da apostila', no: 'Na apostila', 
 /* a aba Livros: cada livro enviado vira uma área de estudo própria */
 /* leitura do livro: trecho (capítulo e páginas) de cada lição e quanto do livro já foi estudado */
 const trecho = (c, l) => c.trechos && c.trechos[l.id];
+/* vídeos: tempos:{licaoId:[rótulo,'mm:ss','mm:ss']} dizem em que minutos do vídeo a lição aparece */
+const tempo = (c, l) => c.tempos && c.tempos[l.id];
+const seg = t => String(t).split(':').reduce((a, b) => a * 60 + +b, 0);
+const ytEm = (c, t) => c.yt ? `https://www.youtube.com/watch?v=${encodeURIComponent(c.yt)}&t=${seg(t)}s` : '';
 const trechoTxt = (c, l, curto) => { const r = trecho(c, l); return r ? `${curto ? r[0].replace('Capítulos', 'Caps.').replace('Capítulo', 'Cap.').replace(/ · .*/, '') : r[0]} · ${r[1] === r[2] ? 'p. ' + r[1] : `pp. ${r[1]}–${r[2]}`}` : ''; };
 const leitura = c => {
   if (!c.capitulos) return null;
@@ -555,7 +560,7 @@ const curso = c => {
         ${tudo && !cr ? '<em class="balao">Prova</em>' : ''}
         <button ${tudo ? `data-prova="${c.id}|${ui}"` : 'disabled'} aria-label="Prova da unidade ${ui + 1}${cr ? ', coroada' : tudo ? '' : ', bloqueada até concluir as lições'}">${I.coroa}</button>
         <span>${cr ? 'Unidade coroada' : 'Prova da unidade'}</span></div>`;
-    return `<div class="unit" id="u-${ui}"><div><small>Unidade ${ui + 1} · ${pu}/${u.licoes.length}${cr ? ' · coroada' : ''}${(rs => rs.length ? ` · pp. ${Math.min(...rs.map(r => r[1]))}–${Math.max(...rs.map(r => r[2]))}` : '')(u.licoes.map(l => trecho(c, l)).filter(Boolean))}</small><h2>${esc(u.titulo)}</h2></div><button class="guia" data-guia="${c.id}|${ui}">${I.livro}Guia</button></div><div class="trail"><svg class="rail" aria-hidden="true"></svg>${nos}${trofeu}</div>`;
+    return `<div class="unit" id="u-${ui}"><div><small>Unidade ${ui + 1} · ${pu}/${u.licoes.length}${cr ? ' · coroada' : ''}${(rs => rs.length ? ` · pp. ${Math.min(...rs.map(r => r[1]))}–${Math.max(...rs.map(r => r[2]))}` : '')(u.licoes.map(l => trecho(c, l)).filter(Boolean))}${(ts => ts.length ? ` · vídeo ${ts.reduce((m, t) => seg(t[1]) < seg(m) ? t[1] : m, ts[0][1])}–${ts.reduce((m, t) => seg(t[2]) > seg(m) ? t[2] : m, ts[0][2])}` : '')(u.licoes.map(l => tempo(c, l)).filter(Boolean))}</small><h2>${esc(u.titulo)}</h2></div><button class="guia" data-guia="${c.id}|${ui}">${I.livro}Guia</button></div><div class="trail"><svg class="rail" aria-hidden="true"></svg>${nos}${trofeu}</div>`;
   }).join('');
   const temFeita = t.some(x => feita(x.l));
   $('#view').innerHTML = `<div class="band" style="--c:${c.cor}"><div class="wrap">
@@ -742,7 +747,7 @@ const desenha = () => {
     <span class="stat">${contaCor ? I.cor + S.coracoes : `<small class="mut">${{ revisao: 'Revisão', treino: 'Treino', ia: 'Desafio', prova: `Prova · ${L.erros} ${L.erros === 1 ? "erro" : "erros"} (máx. ${PROVA_MAX_ERROS})` }[L.modo]}</small>`}</span></div>`;
   let corpo = '', pe = '';
   if (L.fase === 'cartao') {
-    corpo = `<span class="tag">${esc(L.unidade)} · aula</span><h2 class="q">${esc(L.titulo)}</h2>${L.it && trecho(L.c, L.it.l) ? `<p class="pg-ref">${I.livro}<span>${PAL(L.c).no}: <b>${esc(trechoTxt(L.c, L.it.l))}</b></span></p>` : ''}
+    corpo = `<span class="tag">${esc(L.unidade)} · aula</span><h2 class="q">${esc(L.titulo)}</h2>${L.it && trecho(L.c, L.it.l) ? `<p class="pg-ref">${I.livro}<span>${PAL(L.c).no}: <b>${esc(trechoTxt(L.c, L.it.l))}</b></span></p>` : ''}${L.it && tempo(L.c, L.it.l) ? (t => `<p class="pg-ref">${I.play}<span>No vídeo: <b>${esc(t[0])} · ${t[1]}–${t[2]}</b>${L.c.yt ? ` · <a href="${ytEm(L.c, t[1])}" target="_blank" rel="noopener">assistir este trecho ↗</a>` : ''}</span></p>`)(tempo(L.c, L.it.l)) : ''}
       <div class="card aula"><div class="card-num"><span class="pontos">${L.cartoes.map((_, i) => `<i class="${i < L.ci ? 'f' : i === L.ci ? 'a' : ''}"></i>`).join('')}</span>Tela ${L.ci + 1} de ${nCart}</div>${tela(L.cartoes[L.ci], L.ci, true)}<button class="ibtn so-voz card-voz" data-acao="ouvir" aria-label="Ouvir esta tela">${I.falar}</button></div>`;
     pe = `<div class="pfoot"><div class="in">${L.ci > 0 ? '<button class="btn ghost" data-acao="voltar">Voltar</button>' : '<span></span>'}${pendente(L.ci) ? `<button class="btn" disabled>${L.cartoes[L.ci].jogo ? 'Termine o minijogo' : 'Responda para seguir'}</button>` : `<button class="btn" data-acao="seguir">${L.ci === nCart - 1 ? 'Ir para as perguntas' : 'Continuar'}</button>`}</div></div>`;
   } else if (L.fase === 'q') {
